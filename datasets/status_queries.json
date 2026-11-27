@@ -1,0 +1,97 @@
+{
+  "referenceTime": "2026-11-08T07:00:00.000Z",
+  "orders": [
+    {
+      "id": "EC-AAAA0001",
+      "status": "Confirmed",
+      "productId": "birthday-hamper"
+    },
+    {
+      "id": "EC-BBBB0002",
+      "status": "Production",
+      "productId": "custom-mug"
+    },
+    {
+      "id": "EC-CCCC0003",
+      "status": "Shipped",
+      "productId": "flower-bouquet"
+    },
+    {
+      "id": "EC-DDDD0004",
+      "status": "Delivered",
+      "productId": "cookie-box"
+    }
+  ],
+  "cases": [
+    {
+      "id": "status-1",
+      "text": "What is the status of EC-AAAA0001?",
+      "expected": {
+        "status": "Confirmed"
+      }
+    },
+    {
+      "id": "status-2",
+      "text": "mera order EC-BBBB0002 kahan pohncha?",
+      "expected": {
+        "status": "Production"
+      }
+    },
+    {
+      "id": "status-3",
+      "text": "ec-cccc0003 kab tak aayega",
+      "expected": {
+        "status": "Shipped"
+      }
+    },
+    {
+      "id": "status-4",
+      "text": "Has order EC-DDDD0004 been delivered?",
+      "expected": {
+        "status": "Delivered"
+      }
+    },
+    {
+      "id": "status-5",
+      "text": "Status batao: EC-BBBB0002",
+      "expected": {
+        "status": "Production"
+      }
+    },
+    {
+      "id": "status-6",
+      "text": "Is EC-AAAA0001 packed yet?",
+      "expected": {
+        "status": "Confirmed"
+      }
+    },
+    {
+      "id": "status-7",
+      "text": "Where is my order?",
+      "expected": {
+        "asksForId": true
+      }
+    },
+    {
+      "id": "status-8",
+      "text": "order kidhar hai bhai",
+      "expected": {
+        "asksForId": true
+      }
+    },
+    {
+      "id": "status-9",
+      "text": "Is EC-ZZZZ9999 shipped yet?",
+      "expected": {
+        "notFound": true
+      }
+    },
+    {
+      "id": "status-10",
+      "text": "How many orders are in Production right now?",
+      "expected": {
+        "count": 1
+      }
+    }
+  ]
+}

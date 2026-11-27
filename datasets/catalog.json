@@ -1,0 +1,286 @@
+[
+  {
+    "id": "birthday-hamper",
+    "name": "Birthday Hamper",
+    "price": 1500,
+    "stock": 30,
+    "category": "Hampers",
+    "aliases": [
+      "birthday hamper",
+      "birthday hampers",
+      "birthday gift",
+      "bday hamper"
+    ],
+    "image": "/assets/products/birthday-hamper.png",
+    "deliveryInfo": {
+      "label": "Assembled to order · 1–2 courier business days",
+      "method": "courier",
+      "serviceHours": "09:00–18:00 PKT",
+      "cutoff": null,
+      "preparationHours": 4,
+      "transitText": "1 courier business day"
+    }
+  },
+  {
+    "id": "chocolate-box",
+    "name": "Chocolate Box",
+    "price": 850,
+    "stock": 40,
+    "category": "Gifts",
+    "aliases": [
+      "chocolate box",
+      "chocolate boxes",
+      "chocolates"
+    ],
+    "image": "/assets/products/chocolate-box.png",
+    "deliveryInfo": {
+      "label": "Ready stock · 1–2 courier business days",
+      "method": "courier",
+      "serviceHours": "09:00–18:00 PKT",
+      "cutoff": null,
+      "preparationHours": 1,
+      "transitText": "1 courier business day"
+    }
+  },
+  {
+    "id": "flower-bouquet",
+    "name": "Flower Bouquet",
+    "price": 1200,
+    "stock": 20,
+    "category": "Flowers",
+    "aliases": [
+      "flower bouquet",
+      "bouquet",
+      "flowers",
+      "phool"
+    ],
+    "image": "/assets/products/flower-bouquet.png",
+    "deliveryInfo": {
+      "label": "Fresh bouquet · same-day local before 2pm",
+      "method": "local",
+      "serviceHours": "09:00–18:00 PKT",
+      "cutoff": 14,
+      "preparationHours": 1.5,
+      "transitText": "2 local delivery hours"
+    }
+  },
+  {
+    "id": "custom-mug",
+    "name": "Custom Mug",
+    "price": 650,
+    "stock": 50,
+    "category": "Personalized",
+    "aliases": [
+      "custom mug",
+      "mug",
+      "mugs",
+      "cup"
+    ],
+    "image": "/assets/products/custom-mug.png",
+    "deliveryInfo": {
+      "label": "Personalized · 2–4 working days",
+      "method": "courier",
+      "serviceHours": "09:00–18:00 PKT",
+      "cutoff": null,
+      "preparationHours": 9,
+      "transitText": "2 courier business days"
+    }
+  },
+  {
+    "id": "gift-basket",
+    "name": "Gift Basket",
+    "price": 2200,
+    "stock": 15,
+    "category": "Hampers",
+    "aliases": [
+      "gift basket",
+      "gift baskets",
+      "tokri"
+    ],
+    "image": "/assets/products/gift-basket.png",
+    "deliveryInfo": {
+      "label": "Assembled to order · 1–2 courier business days",
+      "method": "courier",
+      "serviceHours": "09:00–18:00 PKT",
+      "cutoff": null,
+      "preparationHours": 5,
+      "transitText": "1 courier business day"
+    }
+  },
+  {
+    "id": "teddy-bear",
+    "name": "Teddy Bear",
+    "price": 1100,
+    "stock": 25,
+    "category": "Gifts",
+    "aliases": [
+      "teddy bear",
+      "teddy",
+      "bear"
+    ],
+    "image": "/assets/products/teddy-bear.png",
+    "deliveryInfo": {
+      "label": "Ready stock · 1–2 courier business days",
+      "method": "courier",
+      "serviceHours": "09:00–18:00 PKT",
+      "cutoff": null,
+      "preparationHours": 1,
+      "transitText": "1 courier business day"
+    }
+  },
+  {
+    "id": "birthday-cake",
+    "name": "Ready-made Birthday Cake",
+    "price": 2500,
+    "stock": 10,
+    "category": "Bakery",
+    "aliases": [
+      "ready-made birthday cake",
+      "ready made birthday cake",
+      "ready birthday cake",
+      "ready-made cake",
+      "ready made cake",
+      "readymade cake",
+      "birthday cake",
+      "cake"
+    ],
+    "image": "/assets/products/birthday-cake.png",
+    "deliveryInfo": {
+      "label": "Ready-made · same-day local before 3pm",
+      "method": "local",
+      "serviceHours": "09:00–18:00 PKT",
+      "cutoff": 15,
+      "preparationHours": 1,
+      "transitText": "2 local delivery hours"
+    }
+  },
+  {
+    "id": "custom-birthday-cake",
+    "name": "Custom Birthday Cake",
+    "price": 4500,
+    "stock": 5,
+    "category": "Bakery",
+    "aliases": [
+      "custom birthday cake",
+      "custom cake",
+      "customized cake",
+      "customised cake",
+      "theme cake",
+      "fondant cake",
+      "birthday cake",
+      "cake"
+    ],
+    "image": "/assets/products/custom-birthday-cake.png",
+    "deliveryInfo": {
+      "label": "Made to order · allow 2–3 preparation days",
+      "method": "local",
+      "serviceHours": "09:00–18:00 PKT",
+      "cutoff": null,
+      "preparationHours": 17.5,
+      "transitText": "2 local delivery hours"
+    }
+  },
+  {
+    "id": "cookie-box",
+    "name": "Cookie Box",
+    "price": 700,
+    "stock": 35,
+    "category": "Bakery",
+    "aliases": [
+      "cookie box",
+      "cookies",
+      "biscuits"
+    ],
+    "image": "/assets/products/cookie-box.png",
+    "deliveryInfo": {
+      "label": "Freshly baked · same-day local before 11am",
+      "method": "local",
+      "serviceHours": "09:00–18:00 PKT",
+      "cutoff": 11,
+      "preparationHours": 5,
+      "transitText": "2 local delivery hours"
+    }
+  },
+  {
+    "id": "scented-candle",
+    "name": "Scented Candle",
+    "price": 900,
+    "stock": 18,
+    "category": "Home",
+    "aliases": [
+      "scented candle",
+      "candle",
+      "candles"
+    ],
+    "image": "/assets/products/scented-candle.png",
+    "deliveryInfo": {
+      "label": "Ready stock · 1–2 courier business days",
+      "method": "courier",
+      "serviceHours": "09:00–18:00 PKT",
+      "cutoff": null,
+      "preparationHours": 1,
+      "transitText": "1 courier business day"
+    }
+  },
+  {
+    "id": "premium-hamper",
+    "name": "Premium Hamper",
+    "price": 4500,
+    "stock": 8,
+    "category": "Hampers",
+    "aliases": [
+      "premium hamper",
+      "luxury hamper"
+    ],
+    "image": "/assets/products/premium-hamper.png",
+    "deliveryInfo": {
+      "label": "Premium assembly · 2–4 working days",
+      "method": "courier",
+      "serviceHours": "09:00–18:00 PKT",
+      "cutoff": null,
+      "preparationHours": 10,
+      "transitText": "2 courier business days"
+    }
+  },
+  {
+    "id": "eid-hamper",
+    "name": "Eid Hamper",
+    "price": 3000,
+    "stock": 0,
+    "category": "Hampers",
+    "aliases": [
+      "eid hamper",
+      "eid gift"
+    ],
+    "image": "/assets/products/eid-hamper.png",
+    "deliveryInfo": {
+      "label": "Seasonal assembly · 2–4 working days",
+      "method": "courier",
+      "serviceHours": "09:00–18:00 PKT",
+      "cutoff": null,
+      "preparationHours": 10,
+      "transitText": "2 courier business days"
+    }
+  },
+  {
+    "id": "greeting-card",
+    "name": "Greeting Card",
+    "price": 250,
+    "stock": 60,
+    "category": "Gifts",
+    "aliases": [
+      "greeting card",
+      "card",
+      "cards"
+    ],
+    "image": "/assets/products/greeting-card.png",
+    "deliveryInfo": {
+      "label": "Ready stock · 1–2 courier business days",
+      "method": "courier",
+      "serviceHours": "09:00–18:00 PKT",
+      "cutoff": null,
+      "preparationHours": 0.75,
+      "transitText": "1 courier business day"
+    }
+  }
+]

@@ -1,0 +1,341 @@
+{
+  "referenceTime": "2026-11-08T07:00:00.000Z",
+  "cases": [
+    {
+      "id": "fulfillment-1",
+      "split": "development",
+      "order": {
+        "id": "SCENARIO-1",
+        "status": "Confirmed",
+        "stage_at": "2026-11-08T06:00:00.000Z",
+        "deadline": "2026-11-12T11:00:00.000Z"
+      },
+      "expected": {
+        "stuck": false,
+        "deadline": false
+      }
+    },
+    {
+      "id": "fulfillment-2",
+      "split": "development",
+      "order": {
+        "id": "SCENARIO-2",
+        "status": "Production",
+        "stage_at": "2026-11-08T06:00:00.000Z",
+        "deadline": "2026-11-12T11:00:00.000Z"
+      },
+      "expected": {
+        "stuck": false,
+        "deadline": false
+      }
+    },
+    {
+      "id": "fulfillment-3",
+      "split": "development",
+      "order": {
+        "id": "SCENARIO-3",
+        "status": "Packed",
+        "stage_at": "2026-11-08T06:00:00.000Z",
+        "deadline": "2026-11-08T09:00:00.000Z"
+      },
+      "expected": {
+        "stuck": false,
+        "deadline": true
+      }
+    },
+    {
+      "id": "fulfillment-4",
+      "split": "development",
+      "order": {
+        "id": "SCENARIO-4",
+        "status": "Shipped",
+        "stage_at": "2026-11-08T06:00:00.000Z",
+        "deadline": "2026-11-12T11:00:00.000Z"
+      },
+      "expected": {
+        "stuck": false,
+        "deadline": false
+      }
+    },
+    {
+      "id": "fulfillment-5",
+      "split": "development",
+      "order": {
+        "id": "SCENARIO-5",
+        "status": "Delivered",
+        "stage_at": "2026-11-08T06:00:00.000Z",
+        "deadline": "2026-11-12T11:00:00.000Z"
+      },
+      "expected": {
+        "stuck": false,
+        "deadline": false
+      }
+    },
+    {
+      "id": "fulfillment-6",
+      "split": "development",
+      "order": {
+        "id": "SCENARIO-6",
+        "status": "Production",
+        "stage_at": "2026-11-07T01:00:00.000Z",
+        "deadline": "2026-11-08T09:00:00.000Z"
+      },
+      "expected": {
+        "stuck": true,
+        "deadline": true
+      }
+    },
+    {
+      "id": "fulfillment-7",
+      "split": "development",
+      "order": {
+        "id": "SCENARIO-7",
+        "status": "Confirmed",
+        "stage_at": "2026-11-08T06:00:00.000Z",
+        "deadline": "2026-11-12T11:00:00.000Z"
+      },
+      "expected": {
+        "stuck": false,
+        "deadline": false
+      }
+    },
+    {
+      "id": "fulfillment-8",
+      "split": "development",
+      "order": {
+        "id": "SCENARIO-8",
+        "status": "Production",
+        "stage_at": "2026-11-08T06:00:00.000Z",
+        "deadline": "2026-11-12T11:00:00.000Z"
+      },
+      "expected": {
+        "stuck": false,
+        "deadline": false
+      }
+    },
+    {
+      "id": "fulfillment-9",
+      "split": "development",
+      "order": {
+        "id": "SCENARIO-9",
+        "status": "Packed",
+        "stage_at": "2026-11-08T06:00:00.000Z",
+        "deadline": "2026-11-08T09:00:00.000Z"
+      },
+      "expected": {
+        "stuck": false,
+        "deadline": true
+      }
+    },
+    {
+      "id": "fulfillment-10",
+      "split": "development",
+      "order": {
+        "id": "SCENARIO-10",
+        "status": "Shipped",
+        "stage_at": "2026-11-08T06:00:00.000Z",
+        "deadline": "2026-11-12T11:00:00.000Z"
+      },
+      "expected": {
+        "stuck": false,
+        "deadline": false
+      }
+    },
+    {
+      "id": "fulfillment-11",
+      "split": "development",
+      "order": {
+        "id": "SCENARIO-11",
+        "status": "Delivered",
+        "stage_at": "2026-11-08T06:00:00.000Z",
+        "deadline": "2026-11-12T11:00:00.000Z"
+      },
+      "expected": {
+        "stuck": false,
+        "deadline": false
+      }
+    },
+    {
+      "id": "fulfillment-12",
+      "split": "development",
+      "order": {
+        "id": "SCENARIO-12",
+        "status": "Production",
+        "stage_at": "2026-11-07T01:00:00.000Z",
+        "deadline": "2026-11-08T09:00:00.000Z"
+      },
+      "expected": {
+        "stuck": true,
+        "deadline": true
+      }
+    },
+    {
+      "id": "fulfillment-13",
+      "split": "development",
+      "order": {
+        "id": "SCENARIO-13",
+        "status": "Confirmed",
+        "stage_at": "2026-11-08T06:00:00.000Z",
+        "deadline": "2026-11-12T11:00:00.000Z"
+      },
+      "expected": {
+        "stuck": false,
+        "deadline": false
+      }
+    },
+    {
+      "id": "fulfillment-14",
+      "split": "development",
+      "order": {
+        "id": "SCENARIO-14",
+        "status": "Production",
+        "stage_at": "2026-11-08T06:00:00.000Z",
+        "deadline": "2026-11-12T11:00:00.000Z"
+      },
+      "expected": {
+        "stuck": false,
+        "deadline": false
+      }
+    },
+    {
+      "id": "fulfillment-15",
+      "split": "development",
+      "order": {
+        "id": "SCENARIO-15",
+        "status": "Packed",
+        "stage_at": "2026-11-08T06:00:00.000Z",
+        "deadline": "2026-11-08T09:00:00.000Z"
+      },
+      "expected": {
+        "stuck": false,
+        "deadline": true
+      }
+    },
+    {
+      "id": "fulfillment-16",
+      "split": "development",
+      "order": {
+        "id": "SCENARIO-16",
+        "status": "Shipped",
+        "stage_at": "2026-11-08T06:00:00.000Z",
+        "deadline": "2026-11-12T11:00:00.000Z"
+      },
+      "expected": {
+        "stuck": false,
+        "deadline": false
+      }
+    },
+    {
+      "id": "fulfillment-17",
+      "split": "development",
+      "order": {
+        "id": "SCENARIO-17",
+        "status": "Delivered",
+        "stage_at": "2026-11-08T06:00:00.000Z",
+        "deadline": "2026-11-12T11:00:00.000Z"
+      },
+      "expected": {
+        "stuck": false,
+        "deadline": false
+      }
+    },
+    {
+      "id": "fulfillment-18",
+      "split": "development",
+      "order": {
+        "id": "SCENARIO-18",
+        "status": "Production",
+        "stage_at": "2026-11-07T01:00:00.000Z",
+        "deadline": "2026-11-08T09:00:00.000Z"
+      },
+      "expected": {
+        "stuck": true,
+        "deadline": true
+      }
+    },
+    {
+      "id": "fulfillment-19",
+      "split": "heldout",
+      "order": {
+        "id": "SCENARIO-19",
+        "status": "Confirmed",
+        "stage_at": "2026-11-08T06:00:00.000Z",
+        "deadline": "2026-11-12T11:00:00.000Z"
+      },
+      "expected": {
+        "stuck": false,
+        "deadline": false
+      }
+    },
+    {
+      "id": "fulfillment-20",
+      "split": "heldout",
+      "order": {
+        "id": "SCENARIO-20",
+        "status": "Production",
+        "stage_at": "2026-11-08T06:00:00.000Z",
+        "deadline": "2026-11-12T11:00:00.000Z"
+      },
+      "expected": {
+        "stuck": false,
+        "deadline": false
+      }
+    },
+    {
+      "id": "fulfillment-21",
+      "split": "heldout",
+      "order": {
+        "id": "SCENARIO-21",
+        "status": "Packed",
+        "stage_at": "2026-11-08T06:00:00.000Z",
+        "deadline": "2026-11-08T09:00:00.000Z"
+      },
+      "expected": {
+        "stuck": false,
+        "deadline": true
+      }
+    },
+    {
+      "id": "fulfillment-22",
+      "split": "heldout",
+      "order": {
+        "id": "SCENARIO-22",
+        "status": "Shipped",
+        "stage_at": "2026-11-08T06:00:00.000Z",
+        "deadline": "2026-11-12T11:00:00.000Z"
+      },
+      "expected": {
+        "stuck": false,
+        "deadline": false
+      }
+    },
+    {
+      "id": "fulfillment-23",
+      "split": "heldout",
+      "order": {
+        "id": "SCENARIO-23",
+        "status": "Delivered",
+        "stage_at": "2026-11-08T06:00:00.000Z",
+        "deadline": "2026-11-12T11:00:00.000Z"
+      },
+      "expected": {
+        "stuck": false,
+        "deadline": false
+      }
+    },
+    {
+      "id": "fulfillment-24",
+      "split": "heldout",
+      "order": {
+        "id": "SCENARIO-24",
+        "status": "Production",
+        "stage_at": "2026-11-07T01:00:00.000Z",
+        "deadline": "2026-11-08T09:00:00.000Z"
+      },
+      "expected": {
+        "stuck": true,
+        "deadline": true
+      }
+    }
+  ]
+}

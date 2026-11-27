@@ -1,0 +1,15 @@
+export const catalog = [
+  ['birthday-hamper', 'Birthday Hamper', 1500, 30, 'Hampers', ['birthday hamper', 'birthday hampers', 'birthday gift', 'bday hamper']],
+  ['chocolate-box', 'Chocolate Box', 850, 40, 'Gifts', ['chocolate box', 'chocolate boxes', 'chocolates']],
+  ['flower-bouquet', 'Flower Bouquet', 1200, 20, 'Flowers', ['flower bouquet', 'bouquet', 'flowers', 'phool']],
+  ['custom-mug', 'Custom Mug', 650, 50, 'Personalized', ['custom mug', 'mug', 'mugs', 'cup']],
+  ['gift-basket', 'Gift Basket', 2200, 15, 'Hampers', ['gift basket', 'gift baskets', 'tokri']],
+  ['teddy-bear', 'Teddy Bear', 1100, 25, 'Gifts', ['teddy bear', 'teddy', 'bear']],
+  ['birthday-cake', 'Ready-made Birthday Cake', 2500, 10, 'Bakery', ['ready-made birthday cake', 'ready made birthday cake', 'ready birthday cake', 'ready-made cake', 'ready made cake', 'readymade cake', 'birthday cake', 'cake']],
+  ['custom-birthday-cake', 'Custom Birthday Cake', 4500, 5, 'Bakery', ['custom birthday cake', 'custom cake', 'customized cake', 'customised cake', 'theme cake', 'fondant cake', 'birthday cake', 'cake']],
+  ['cookie-box', 'Cookie Box', 700, 35, 'Bakery', ['cookie box', 'cookies', 'biscuits']],
+  ['scented-candle', 'Scented Candle', 900, 18, 'Home', ['scented candle', 'candle', 'candles']],
+  ['premium-hamper', 'Premium Hamper', 4500, 8, 'Hampers', ['premium hamper', 'luxury hamper']],
+  ['eid-hamper', 'Eid Hamper', 3000, 0, 'Hampers', ['eid hamper', 'eid gift']],
+  ['greeting-card', 'Greeting Card', 250, 60, 'Gifts', ['greeting card', 'card', 'cards']],
+].map(([id, name, price, stock, category, aliases]) => ({ id, name, price, stock, category, aliases, image:`/assets/products/${id}.png` }));

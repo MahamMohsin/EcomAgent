@@ -1,0 +1,200 @@
+{
+  "referenceTime": "2026-11-08T07:00:00.000Z",
+  "cases": [
+    {
+      "id": "messy-1",
+      "split": "messy",
+      "text": "bhai teen mugs bhej do 2 hazar tak, jumma tak",
+      "expected": {
+        "productId": "custom-mug",
+        "quantity": 3,
+        "budget": 2000,
+        "deadline": "2026-11-13T18:59:00.000Z",
+        "ambiguous": false,
+        "valid": true
+      }
+    },
+    {
+      "id": "messy-2",
+      "split": "messy",
+      "text": "Can I get a couple of teddies for around 3000 by Saturday?",
+      "expected": {
+        "productId": "teddy-bear",
+        "quantity": 2,
+        "budget": 3000,
+        "deadline": "2026-11-14T18:59:00.000Z",
+        "ambiguous": false,
+        "valid": true
+      }
+    },
+    {
+      "id": "messy-3",
+      "split": "messy",
+      "text": "mujhe ammi ke liye kuch gift chahiye",
+      "expected": {
+        "productId": null,
+        "quantity": null,
+        "budget": null,
+        "deadline": null,
+        "ambiguous": true,
+        "valid": false
+      }
+    },
+    {
+      "id": "messy-4",
+      "split": "messy",
+      "text": "5 cakes kal tak, paisay ki tension nahi",
+      "expected": {
+        "productId": null,
+        "quantity": 5,
+        "budget": null,
+        "deadline": "2026-11-09T18:59:00.000Z",
+        "ambiguous": true,
+        "valid": false
+      }
+    },
+    {
+      "id": "messy-5",
+      "split": "messy",
+      "text": "need 2 berthday hampers 4k budget by friday",
+      "expected": {
+        "productId": "birthday-hamper",
+        "quantity": 2,
+        "budget": 4000,
+        "deadline": "2026-11-13T18:59:00.000Z",
+        "ambiguous": false,
+        "valid": true
+      }
+    },
+    {
+      "id": "messy-6",
+      "split": "messy",
+      "text": "Do flower bouquet chahiye, 3000 ke andar, 2026-11-20 tak",
+      "expected": {
+        "productId": "flower-bouquet",
+        "quantity": 2,
+        "budget": 3000,
+        "deadline": "2026-11-20T18:59:00.000Z",
+        "ambiguous": false,
+        "valid": true
+      }
+    },
+    {
+      "id": "messy-7",
+      "split": "messy",
+      "text": "4 chocolate boxes, total budget Rs 3,000, deliver on 2026-11-20",
+      "expected": {
+        "productId": "chocolate-box",
+        "quantity": 4,
+        "budget": 3000,
+        "deadline": "2026-11-20T18:59:00.000Z",
+        "ambiguous": false,
+        "valid": false
+      }
+    },
+    {
+      "id": "messy-8",
+      "split": "messy",
+      "text": "aik premium hamper chahiye budget 5000 hafta ko",
+      "expected": {
+        "productId": "premium-hamper",
+        "quantity": 1,
+        "budget": 5000,
+        "deadline": "2026-11-14T18:59:00.000Z",
+        "ambiguous": false,
+        "valid": true
+      }
+    },
+    {
+      "id": "messy-9",
+      "split": "messy",
+      "text": "Send 3 scented candles, I can spend up to 3000, need them by Monday",
+      "expected": {
+        "productId": "scented-candle",
+        "quantity": 3,
+        "budget": 3000,
+        "deadline": "2026-11-09T18:59:00.000Z",
+        "ambiguous": false,
+        "valid": true
+      }
+    },
+    {
+      "id": "messy-10",
+      "split": "messy",
+      "text": "10 greeting cards 2500 rupay tak jumeraat",
+      "expected": {
+        "productId": "greeting-card",
+        "quantity": 10,
+        "budget": 2500,
+        "deadline": "2026-11-12T18:59:00.000Z",
+        "ambiguous": false,
+        "valid": true
+      }
+    },
+    {
+      "id": "messy-11",
+      "split": "messy",
+      "text": "gift basket x2, budget 5000, by 2026-11-20",
+      "expected": {
+        "productId": "gift-basket",
+        "quantity": 2,
+        "budget": 5000,
+        "deadline": "2026-11-20T18:59:00.000Z",
+        "ambiguous": false,
+        "valid": true
+      }
+    },
+    {
+      "id": "messy-12",
+      "split": "messy",
+      "text": "I want something sweet for a birthday under 3000 by Friday",
+      "expected": {
+        "productId": null,
+        "quantity": null,
+        "budget": 3000,
+        "deadline": "2026-11-13T18:59:00.000Z",
+        "ambiguous": true,
+        "valid": false
+      }
+    },
+    {
+      "id": "messy-13",
+      "split": "messy",
+      "text": "2 eid hampers by 2026-11-20 budget 8000",
+      "expected": {
+        "productId": "eid-hamper",
+        "quantity": 2,
+        "budget": 8000,
+        "deadline": "2026-11-20T18:59:00.000Z",
+        "ambiguous": false,
+        "valid": false
+      }
+    },
+    {
+      "id": "messy-14",
+      "split": "messy",
+      "text": "ek custom mug, 1000 budget, kal",
+      "expected": {
+        "productId": "custom-mug",
+        "quantity": 1,
+        "budget": 1000,
+        "deadline": "2026-11-09T18:59:00.000Z",
+        "ambiguous": false,
+        "valid": true
+      }
+    },
+    {
+      "id": "messy-15",
+      "split": "messy",
+      "text": "cookies chahiye 3 dabbe, 2100 tak, 2026-11-20",
+      "expected": {
+        "productId": "cookie-box",
+        "quantity": 3,
+        "budget": 2100,
+        "deadline": "2026-11-20T18:59:00.000Z",
+        "ambiguous": false,
+        "valid": true
+      }
+    }
+  ]
+}
