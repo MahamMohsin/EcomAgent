@@ -85,7 +85,7 @@ Verification: 31/31 tests plus isolated browser approval-before-confirmation flo
 ## 2026-11-27 — Cake variants, service calendars, and product photos
 1. Customer browses 13 product cards with local photos and per-product delivery summaries. No public illustrative badge is shown.
 2. Generic cake request → clarify Ready-made Birthday Cake vs Custom Birthday Cake. A specific name or cake-context short answer selects the variant; product IDs, stock and prices remain validated.
-3. ETA planning → preparation/packing within daily 09:00–18:00 PKT → same-day cutoff for local ready/fresh items OR courier dispatch cutoff and Mon–Sat transit calendar → exact proposed PKT time.
+3. ETA planning → preparation/packing within daily 09:00–21:00 PKT → same-day cutoff for local ready/fresh items OR courier dispatch cutoff and Mon–Sat transit calendar → exact proposed PKT time.
 4. Ready-made cakes may be same-day before 15:00; custom cakes require advance preparation. Other products have independent profiles. Night-time work and Sunday courier delivery are not assumed.
 5. Too-early requested time → unchanged explicit Approve delivery time → separate final confirmation. Expired or changed policy/draft approval cannot be reused.
 6. New order stores a versioned calendar/duration snapshot. Fulfillment uses the same snapshot to assess stage delays and deadline risk. Historical orders retain legacy policies.

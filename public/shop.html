@@ -1,1 +1,84 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gift Studio · Powered by EcomAgent</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/portal.css"><script type="module" src="/shop.js"></script></head><body class="portal-body"><header class="portal-header"><a class="portal-brand" href="/shop">g. <span>Gift Studio</span></a><nav aria-label="Customer navigation"><a href="#customer-catalog">Collection</a><a href="#customer-chat">Order a gift</a><a href="#my-orders">My orders</a></nav></header><main class="portal-main"><div id="customer-notice" role="status" aria-live="polite" hidden></div><section class="shop-heading"><p class="eyebrow">THOUGHTFUL GIFTS, A CONVERSATION AWAY</p><h1>A small gesture.<br>A lovely beginning.</h1><p class="lead">Tell us what you need, your budget, and when it should arrive. We’ll help you find something that fits.</p><a class="primary portal-link" href="#customer-chat">Let’s find your gift ↗</a><p class="fineprint">Academic demo storefront · PKR · Delivery times shown in Pakistan time</p></section><section id="customer-catalog"><div class="section-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>Made for a little joy.</h2></div><label class="filter-label">Search <input type="search" id="shop-search" placeholder="Find a product"></label></div><div class="catalog-grid" id="shop-products"></div></section><section id="customer-chat"><div class="section-heading"><div><p class="eyebrow">YOUR ORDER, YOUR WAY</p><h2>What do you have in mind?</h2><p class="muted">English or Roman Urdu—write the way you prefer.</p></div><button class="secondary" id="shop-new">New conversation</button></div><div class="chat-layout"><section class="panel chat-panel"><div class="chat-title">Your conversation <small id="shop-mode"></small></div><div class="messages" id="shop-messages" aria-live="polite"></div><form id="shop-chat-form"><label class="sr-only" for="shop-message">Your order message</label><textarea id="shop-message" maxlength="2000" rows="2" required placeholder="I need 2 custom mugs, budget 2000, by Friday"></textarea><button class="primary" id="shop-send">Send ↗</button></form></section><aside class="panel review-panel"><p class="eyebrow">REVIEW BEFORE YOU ORDER</p><h2>Your order brief</h2><div id="shop-preview"></div><p class="fineprint">Review the estimated delivery time before confirming. If your requested deadline is too soon, approve the revised timing first. Estimates are not courier guarantees.</p></aside></div></section><section id="my-orders"><div class="section-heading"><div><p class="eyebrow">JUST YOUR ORDERS</p><h2>Follow the journey.</h2></div><button class="secondary" id="shop-refresh">Refresh orders</button></div><p class="fineprint">Your orders are linked to this browser’s customer session. Keep cookies to return to them. This demo does not collect payment or an address.</p><div id="shop-orders"></div></section><footer>Powered by EcomAgent <span>Customer storefront · Shared order backend</span></footer></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gift Studio · Gifts delivered today</title>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/portal.css"><link rel="stylesheet" href="/theme.css">
+<script type="module" src="/shop.js"></script>
+</head>
+<body class="store-body">
+  <div class="announce">🚚 Same-day delivery in the city · 💵 Cash on delivery or bank transfer · 🗣️ Order in English or Roman Urdu</div>
+  <header class="store-header">
+    <div class="store-header-inner">
+      <a class="store-logo" href="/shop"><span class="logo-mark">g</span>Gift Studio</a>
+      <label class="store-search"><span class="sr-only">Search products</span><span aria-hidden="true">⌕</span><input type="search" id="shop-search" placeholder="Search cakes, hampers, flowers…"></label>
+      <nav class="store-nav" aria-label="Customer navigation">
+        <a href="#customer-catalog">Shop</a>
+        <a href="#customer-chat">Order with AI</a>
+        <a href="#my-orders" class="nav-orders">My orders <span class="badge-count" id="order-count" hidden></span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="store-main">
+    <div id="customer-notice" role="status" aria-live="polite" hidden></div>
+
+    <section class="hero">
+      <div class="hero-text">
+        <span class="hero-tag">NEW · Delivered in as little as 2 hours</span>
+        <h1>Gifts that arrive <em>today</em>.</h1>
+        <p>Cakes, flowers, hampers and personalised gifts. Just tell our AI assistant what you need, your budget and when — it does the rest.</p>
+        <div class="hero-actions"><a class="btn-primary" href="#customer-chat">Order with AI assistant</a><a class="btn-ghost" href="#customer-catalog">Browse products</a></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <img src="/assets/products/custom-birthday-cake.png" alt="" class="art-1">
+        <img src="/assets/products/flower-bouquet.png" alt="" class="art-2">
+        <img src="/assets/products/premium-hamper.png" alt="" class="art-3">
+      </div>
+    </section>
+
+    <section class="perks" aria-label="Why shop with us">
+      <div><span class="perk-icon">⚡</span><strong>Same-day delivery</strong><small>Most gifts in 2–8 hours</small></div>
+      <div><span class="perk-icon">💵</span><strong>Cash on delivery</strong><small>Or pay by bank transfer</small></div>
+      <div><span class="perk-icon">🎂</span><strong>Made to order</strong><small>Custom cakes &amp; mugs</small></div>
+      <div><span class="perk-icon">💬</span><strong>Order by chat</strong><small>English or Roman Urdu</small></div>
+    </section>
+
+    <section id="customer-catalog" class="store-section">
+      <div class="store-section-head"><div><h2>Shop by category</h2><p class="muted">Real prices and live stock.</p></div></div>
+      <div class="category-chips" id="shop-categories" role="group" aria-label="Filter by category"></div>
+      <div class="product-grid" id="shop-products"></div>
+    </section>
+
+    <section id="customer-chat" class="store-section">
+      <div class="store-section-head"><div><h2>Order with our AI assistant</h2><p class="muted">Tell it the product, quantity, budget, delivery date and payment method — in English or Roman Urdu.</p></div><button class="btn-outline" id="shop-new">New conversation</button></div>
+      <div class="chat-layout store-chat">
+        <section class="panel chat-panel">
+          <div class="chat-title"><span class="assistant-avatar" aria-hidden="true">✦</span> Gift Studio assistant <small id="shop-mode"></small></div>
+          <div class="messages" id="shop-messages" aria-live="polite"></div>
+          <form id="shop-chat-form"><label class="sr-only" for="shop-message">Your order message</label><textarea id="shop-message" maxlength="2000" rows="2" required placeholder="I need 2 custom mugs, budget 2000, by Friday, cash on delivery"></textarea><button class="btn-primary" id="shop-send">Send ↗</button></form>
+        </section>
+        <aside class="panel review-panel">
+          <p class="eyebrow">YOUR CART</p><h2>Order summary</h2>
+          <div id="shop-preview"></div>
+          <p class="fineprint">Check the estimated delivery time before confirming. If your date is too soon, approve the new time first. Estimates are not guarantees.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="my-orders" class="store-section">
+      <div class="store-section-head"><div><h2>My orders</h2><p class="muted">Orders from this browser. Keep cookies to come back to them.</p></div><button class="btn-outline" id="shop-refresh">Refresh</button></div>
+      <div id="shop-orders"></div>
+    </section>
+  </main>
+
+  <footer class="store-footer">
+    <div class="store-footer-inner">
+      <div><a class="store-logo light" href="/shop"><span class="logo-mark">g</span>Gift Studio</a><p>Thoughtful gifts, delivered the same day. Academic demo store · prices in PKR · times in Pakistan time.</p></div>
+      <div><strong>Shop</strong><a href="#customer-catalog">All products</a><a href="#customer-chat">Order with AI</a><a href="#my-orders">My orders</a></div>
+      <div><strong>Payment</strong><span>Cash on delivery</span><span>Bank transfer</span></div>
+      <div><strong>Powered by</strong><span>EcomAgent</span><a href="/">About the system</a></div>
+    </div>
+  </footer>
+</body>
+</html>

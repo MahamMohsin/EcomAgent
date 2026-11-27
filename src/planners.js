@@ -48,7 +48,7 @@ export function intakePlanner({ messages, ctx }) {
     if(cakeContext && /^(?:custom|customized|customised|ready(?:[- ]made)?|readymade)(?:\s+(?:one|wala|please))?[.!?]*$/i.test(userText.trim())){
       found.productId=/^custom/i.test(userText.trim())?'custom-birthday-cake':'birthday-cake';
     }
-    const args = Object.fromEntries(['productId', 'quantity', 'budget', 'deadline'].filter(k => k in found).map(k => [k, found[k]]));
+    const args = Object.fromEntries(['productId', 'quantity', 'budget', 'deadline', 'paymentMethod'].filter(k => k in found).map(k => [k, found[k]]));
     const merged = { ...ctx.session.fields, ...args };
     const next = [call('update_order_draft', args)];
     // Only search when there is something to search for (catalog words or a budget), not for "hello".
@@ -71,14 +71,15 @@ export function intakePlanner({ messages, ctx }) {
   if (draft?.deliveryOffer) return say(deliveryMessage(draft.deliveryOffer,ctx.language));
   if (draft?.ready) {
     const s = draft.saved;
-    return reply(`Ready to review: ${s.quantity} × ${s.product}, total ${money(draft.total)}. Delivery by ${pktDate(s.deadline)}. Press "Confirm & place order" to place it.`);
+    const pay = s.paymentMethod === 'bank_transfer' ? ' Payment: bank transfer (account details are in the order brief).' : ' Payment: cash on delivery.';
+    return reply(`Ready to review: ${s.quantity} × ${s.product}, total ${money(draft.total)}. Delivery by ${pktDate(s.deadline)}.${pay} Press "Confirm & place order" to place it.`);
   }
   const lines = [];
   // Nothing new was understood from this message: say so honestly and show an example, instead of repeating the same questions.
   const understoodNothing = draftCall && Object.keys(draftCall.args).length === 0 && !searchCall;
   if (understoodNothing) {
     const s = draft?.saved || {};
-    const have = [s.product && `product: ${s.product}`, s.quantity != null && `quantity: ${s.quantity}`, s.budget != null && `budget: ${money(s.budget)}`, s.deadline && `delivery: ${pktDate(s.deadline)}`].filter(Boolean);
+    const have = [s.product && `product: ${s.product}`, s.quantity != null && `quantity: ${s.quantity}`, s.budget != null && `budget: ${money(s.budget)}`, s.deadline && `delivery: ${pktDate(s.deadline)}`, s.paymentMethod && `payment: ${s.paymentMethod === 'cod' ? 'cash on delivery' : 'bank transfer'}`].filter(Boolean);
     lines.push("Sorry, I couldn't understand that message (offline demo mode understands simple patterns only).");
     if (have.length) lines.push(`So far I have: ${have.join(', ')}.`);
     lines.push('Try writing it like: "2 custom mugs, budget 2000, by Friday" or "quantity 2, budget 2000, in 3 days".');
@@ -169,4 +170,65 @@ export function statusPlanner({ messages, ctx = {} }) {
   }
   const l = listing.result;
   return reply(`There ${l.count === 1 ? 'is 1 order' : `are ${l.count} orders`} in ${listing.args.status}${l.count ? `: ${l.orders.map(o => o.id).join(', ')}` : ''}.`);
+}
+
+/* ---------------- Seller Assistant planner (offline) ---------------- */
+// Understands simple seller instructions: move an order to a stage, mark a transfer as paid,
+// add a product, change stock. Anything else is treated as a question about orders.
+
+const STAGE_WORDS = [
+  ['Production', /\b(?:production|in production|making|banana shuru)\b/],
+  ['Packed', /\b(?:packed|pack|packing)\b/],
+  ['Shipped', /\b(?:shipped|ship|dispatch|dispatched|rider ko de)\b/],
+  ['Delivered', /\b(?:delivered|deliver ho gaya|deliver hogaya|pohanch gaya)\b/],
+];
+const titleCase = s => s.replace(/\b[a-z]/g, c => c.toUpperCase());
+
+export function parseNewProduct(text) {
+  const t = text.toLowerCase();
+  const quoted = text.match(/["“']([^"”']{3,60})["”']/);
+  const named = text.match(/\bproduct\b\s*(?:called|named|:|-)?\s*([a-z][a-z0-9 &'-]{2,59}?)\s*(?=,|\bprice\b|\brs\b|\bpkr\b|\bfor\b|\bat\b|\bstock\b|\bcategory\b|\bqty\b|\bquantity\b|\d|$)/i);
+  const name = (quoted?.[1] || named?.[1] || '').trim();
+  const num = re => { const m = t.match(re); return m ? Number(m.slice(1).find(Boolean)) : undefined; };
+  const fields = {
+    name: name ? titleCase(name.toLowerCase()) : undefined,
+    price: num(/\b(?:price|rs\.?|pkr|for|at|qeemat|keemat)\s*[:=]?\s*(\d{2,7})\b/),
+    stock: num(/\b(?:stock|qty|quantity)\s*[:=]?\s*(\d{1,5})\b|\b(\d{1,5})\s*(?:pieces|pcs|in stock)\b/),
+    category: t.match(/\bcategory\s*[:=]?\s*([a-z]{3,30})\b/)?.[1],
+    prepHours: num(/\b(?:prep|preparation|ready in|banne mein)\D{0,12}(\d+(?:\.\d+)?)\s*(?:h\b|hours?|hrs?|ghant)/),
+    deliveryHours: num(/\bdelivery\D{0,12}(\d+(?:\.\d+)?)\s*(?:h\b|hours?|hrs?|ghant)/),
+  };
+  if (fields.category) fields.category = titleCase(fields.category);
+  return Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined && !Number.isNaN(v)));
+}
+
+export function sellerPlanner({ messages, ctx }) {
+  const reply = content => say(localizeOffline(content, ctx.language));
+  const { userText, calls } = currentTurn(messages);
+  const t = userText.toLowerCase();
+  if (!calls.length) {
+    const id = userText.match(/\bEC-[a-z0-9]{8}\b/i)?.[0]?.toUpperCase();
+    const stage = STAGE_WORDS.find(([, re]) => re.test(t))?.[0];
+    const instruction = /\b(?:move|mark|update|set|change|kar|karo|kardo|krdo|kr do|kar do|ho gaya|hogaya|to)\b/.test(t);
+    if (id && /\b(?:paid|payment (?:received|aa gayi|agayi|mil gayi)|transfer (?:received|aa gaya|agaya|mil gaya)|money received|paise aa gaye)\b/.test(t))
+      return ask([call('prepare_payment_received', { orderId: id })]);
+    if (id && stage && instruction) return ask([call('prepare_status_update', { orderId: id, status: stage })]);
+    if (/\b(?:add|naya|new|daal|dalo)\b/.test(t) && /\bproducts?\b/.test(t)) {
+      const fields = parseNewProduct(userText);
+      if (!fields.name || !fields.price) return reply('To add a product I need at least its name and price. Example: "add product Brownie Box price 1200 stock 20 category Bakery prep 2 hours".');
+      return ask([call('prepare_new_product', { stock: 10, category: 'Gifts', prepHours: 1, deliveryHours: 2, ...fields })]);
+    }
+    if (/\bstock\b/.test(t)) {
+      const amount = t.match(/\bstock\b\D{0,12}(\d{1,5})\b/)?.[1] ?? t.match(/\b(\d{1,5})\b/)?.[1];
+      const product = ctx.store.catalog().filter(p => [p.name.toLowerCase(), ...p.aliases].some(a => t.includes(a))).sort((a, b) => b.name.length - a.name.length)[0];
+      if (product && amount != null && instruction) return ask([call('prepare_stock_update', { product: product.id, stock: Number(amount) })]);
+    }
+    return statusPlanner({ messages, ctx });
+  }
+  const prepared = calls.filter(c => c.name.startsWith('prepare_'));
+  if (prepared.length) {
+    const lines = prepared.map(c => c.result?.error ? `Could not prepare that: ${c.result.error}` : `Prepared: ${c.result.summary}. Press "Apply" to make this change. Nothing has changed yet.`);
+    return reply(lines.join('\n'));
+  }
+  return statusPlanner({ messages, ctx });
 }

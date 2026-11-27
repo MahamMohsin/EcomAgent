@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { assessRisk, stages, DomainError } from './store.js';
 import {approvedTiming,quoteDelivery} from './delivery.js';
+import {paymentProblem,paymentLabel,bankDetails} from './payment.js';
 
 function defineTool(name, description, schema, run) {
   const { $schema, ...parameters } = z.toJSONSchema(schema);
@@ -56,7 +57,10 @@ export function buildPreview(store, session, now) {
     return null;
   }
   session.deliveryOffer=null;
-  return { ...session.fields, product: v.product.name, total: v.total, revision: session.revision,
+  // Payment is asked last: the brief is ready only after the customer chooses COD or bank transfer.
+  if (paymentProblem(session.fields)) return null;
+  return { ...session.fields, product: v.product.name, paymentLabel:paymentLabel(session.fields.paymentMethod),
+    ...(session.fields.paymentMethod==='bank_transfer'?{bankDetails}:{}), total: v.total, revision: session.revision,
     estimatedDeliveryAt:schedule.earliestAt,requestedDeadline:accepted?schedule.requestedAt:session.fields.deadline,
     fulfillmentHours:schedule.hours,timingApproved:accepted };
 }
@@ -78,16 +82,17 @@ export const intakeTools = [
   ),
   defineTool(
     'update_order_draft',
-    'Save the order details the customer has given so far and check them against the catalog, stock, budget and deadline. Call it every time the customer gives or changes product, quantity, budget or deadline. Leave out a field to keep its saved value; send null to clear it. It does NOT place the order; the customer must press Confirm.',
+    'Save the order details the customer has given so far and check them against the catalog, stock, budget and deadline. Call it every time the customer gives or changes product, quantity, budget, deadline or payment method. Leave out a field to keep its saved value; send null to clear it. It does NOT place the order; the customer must press Confirm.',
     z.object({
       productId: z.string().max(60).nullable().optional().describe('Exact catalog id, e.g. "custom-mug".'),
       quantity: z.number().nullable().optional(),
       budget: z.number().nullable().optional().describe('TOTAL budget for the whole order in PKR.'),
       deadline: z.string().max(40).nullable().optional().describe('Delivery date as YYYY-MM-DD (Pakistan time).'),
+      paymentMethod: z.enum(['cod', 'bank_transfer']).nullable().optional().describe('"cod" = cash on delivery, "bank_transfer" = customer sends money to the shop bank account.'),
     }),
     (args, ctx) => {
       const fields = { ...ctx.session.fields };
-      for (const key of ['productId', 'quantity', 'budget', 'deadline']) {
+      for (const key of ['productId', 'quantity', 'budget', 'deadline', 'paymentMethod']) {
         if (args[key] === undefined) continue;
         fields[key] = key === 'deadline' ? normalizeDeadline(args[key]) : args[key];
       }
@@ -98,13 +103,14 @@ export const intakeTools = [
       const v = ctx.store.validate(fields, ctx.now);
       const preview=buildPreview(ctx.store,ctx.session,ctx.now);
       return {
-        saved: { product: v.product?.name || null, productId: fields.productId ?? null, quantity: fields.quantity ?? null, budget: fields.budget ?? null, deadline: fields.deadline ?? null },
+        saved: { product: v.product?.name || null, productId: fields.productId ?? null, quantity: fields.quantity ?? null, budget: fields.budget ?? null, deadline: fields.deadline ?? null, paymentMethod: fields.paymentMethod ?? null },
         unitPrice: v.product?.price ?? null,
         total: v.product && Number.isInteger(fields.quantity) ? v.total : null,
         ready: !!preview,
         deliveryOffer:ctx.session.deliveryOffer || null,
         estimatedDeliveryAt:preview?.estimatedDeliveryAt || null,
-        problems: v.errors,
+        problems: [...v.errors, ...(paymentProblem(fields) ? [paymentProblem(fields)] : [])],
+        ...(fields.paymentMethod === 'bank_transfer' ? { bankDetails } : {}),
       };
     },
   ),
@@ -115,6 +121,7 @@ export const intakeTools = [
 const orderSummary = (order, now) => ({
   id: order.id, product: order.product, quantity: order.quantity, total: order.total,
   status: order.status, inStatusSince: order.stage_at, deadline: order.deadline,
+  payment: order.paymentLabel, paymentStatus: order.paymentStatusLabel,
   nextStage: stages[stages.indexOf(order.status) + 1] || null,
   history: order.history, risks: assessRisk(order, now),
 });
@@ -184,3 +191,84 @@ export async function runTool(tools, name, rawArgs, ctx) {
     throw e;
   }
 }
+
+/* ---------------- Seller Assistant tools ---------------- */
+// The Seller Assistant can read everything and PREPARE changes.
+// A prepared change is saved as a pending action; it only happens when the seller presses Apply.
+
+const findProduct = (catalog, text) => {
+  const t = String(text || '').toLowerCase().trim();
+  return catalog.find(p => p.id === t) || catalog.find(p => p.name.toLowerCase() === t)
+    || catalog.find(p => p.aliases.some(a => a === t)) || null;
+};
+
+export const sellerTools = [
+  statusTools[0],
+  statusTools[1],
+  defineTool(
+    'list_products',
+    'List catalog products with price, stock and delivery time. Includes out-of-stock products.',
+    z.object({ query: z.string().max(100).optional() }),
+    ({ query = '' }, ctx) => {
+      const products = searchProducts(ctx.store.catalog(), { query, inStockOnly: false });
+      return { count: products.length, products: products.slice(0, 20).map(p => ({ id: p.id, name: p.name, price: p.price, stock: p.stock, category: p.category, delivery: p.deliveryInfo?.label })) };
+    },
+  ),
+  defineTool(
+    'prepare_status_update',
+    'Prepare moving an order to its NEXT fulfillment stage (Confirmed → Production → Packed → Shipped → Delivered). It does not change anything yet: the seller must press Apply.',
+    z.object({ orderId: z.string().max(40), status: z.enum(stages) }),
+    ({ orderId, status }, ctx) => {
+      const order = ctx.store.order(orderId.toUpperCase());
+      const next = stages[stages.indexOf(order.status) + 1];
+      if (!next) throw new DomainError(`${order.id} is already Delivered.`);
+      if (status !== next) throw new DomainError(`${order.id} is ${order.status}; it can only move to ${next} next (not ${status}).`);
+      const action = ctx.store.savePendingAction('status_update', { orderId: order.id, status }, `Move ${order.id} (${order.quantity} × ${order.product}) from ${order.status} to ${status}`, ctx.now);
+      ctx.prepared?.push(action);
+      return { prepared: true, actionId: action.id, summary: action.summary, needsSellerApply: true };
+    },
+  ),
+  defineTool(
+    'prepare_payment_received',
+    'Prepare marking a bank-transfer order as paid after the seller says the money arrived. The seller must press Apply.',
+    z.object({ orderId: z.string().max(40) }),
+    ({ orderId }, ctx) => {
+      const order = ctx.store.order(orderId.toUpperCase());
+      if (order.payment_status === 'paid') throw new DomainError(`${order.id} is already paid.`);
+      if (order.payment_method !== 'bank_transfer') throw new DomainError(`${order.id} is cash on delivery; it becomes paid automatically when delivered.`);
+      const action = ctx.store.savePendingAction('payment_received', { orderId: order.id }, `Mark bank transfer for ${order.id} (Rs. ${order.total}) as received`, ctx.now);
+      ctx.prepared?.push(action);
+      return { prepared: true, actionId: action.id, summary: action.summary, needsSellerApply: true };
+    },
+  ),
+  defineTool(
+    'prepare_new_product',
+    'Prepare adding a new product to the catalog. Ask the seller for any missing name or price instead of guessing. The seller must press Apply.',
+    z.object({
+      name: z.string().min(3).max(60),
+      price: z.number().int().min(50).max(1000000).describe('Price per item in PKR.'),
+      stock: z.number().int().min(0).max(10000).default(10),
+      category: z.string().max(30).default('Gifts').describe('e.g. Bakery, Hampers, Gifts, Flowers, Personalized, Home'),
+      prepHours: z.number().min(0.25).max(48).default(1).describe('Working hours to prepare one batch.'),
+      deliveryHours: z.number().min(0.5).max(24).default(2).describe('Rider delivery hours inside the city.'),
+    }),
+    (args, ctx) => {
+      if (findProduct(ctx.store.catalog(), args.name)) throw new DomainError(`A product called ${args.name} already exists.`);
+      const action = ctx.store.savePendingAction('new_product', args, `Add product "${args.name}" · Rs. ${args.price} · stock ${args.stock} · ${args.category} · prep ${args.prepHours}h + delivery ${args.deliveryHours}h`, ctx.now);
+      ctx.prepared?.push(action);
+      return { prepared: true, actionId: action.id, summary: action.summary, needsSellerApply: true };
+    },
+  ),
+  defineTool(
+    'prepare_stock_update',
+    'Prepare setting the available stock of an existing product to a new number. The seller must press Apply.',
+    z.object({ product: z.string().max(60).describe('Product id or name.'), stock: z.number().int().min(0).max(10000) }),
+    ({ product, stock }, ctx) => {
+      const p = findProduct(ctx.store.catalog(), product);
+      if (!p) throw new DomainError(`Product "${product}" not found. Use list_products to see exact names.`);
+      const action = ctx.store.savePendingAction('stock_update', { productId: p.id, stock }, `Set stock of ${p.name} from ${p.stock} to ${stock}`, ctx.now);
+      ctx.prepared?.push(action);
+      return { prepared: true, actionId: action.id, summary: action.summary, needsSellerApply: true };
+    },
+  ),
+];

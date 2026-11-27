@@ -24,7 +24,9 @@ function notice(text, error = false) {
 function view(id) {
   document.querySelectorAll('.view').forEach(v => { v.hidden = v.id !== id; });
   document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === id));
-  $('#breadcrumb').textContent = ({ overview:'Overview', intake:'Customer intake', orders:'Orders & fulfillment', catalog:'Product catalog', activity:'Agent activity' })[id];
+  $('#breadcrumb').textContent = ({ overview:'Overview', assistant:'Seller assistant', orders:'Orders & fulfillment', catalog:'Product catalog', activity:'Agent activity' })[id];
+  window.scrollTo({ top:0 });
+  if (id === 'assistant') $('#assistant-message').focus();
 }
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => view(b.dataset.view));
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => view(b.dataset.go));
@@ -39,7 +41,8 @@ async function refresh() {
     $('#mode').textContent = 'Rate limited · offline rules temporarily';
 
   }
-  renderOverview(); renderOrders(); renderCatalog(); renderActivity();
+  $('#assistant-mode').textContent = state.mode === 'demo' ? 'Offline demo · rule-based planner' : 'Live LLM · tool calling';
+  renderOverview(); renderOrders(); renderCatalog(); renderActivity(); renderPending();
 }
 function renderOverview() {
   const active = state.orders.filter(o => o.status !== 'Delivered');
@@ -53,39 +56,25 @@ function renderOverview() {
 }
 function renderOrders() {
   const orders = state.orders.filter(o => !$('#order-filter').value || o.status === $('#order-filter').value);
-  $('#order-list').innerHTML = orders.length ? `<div class="table-wrap"><table><thead><tr><th>ORDER / PRODUCT</th><th>QUANTITY</th><th>TOTAL</th><th>DEADLINE · PKT</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>${orders.map(o => `<tr><td><strong>${escape(o.id)}</strong><small>${escape(o.product)}</small></td><td>${o.quantity}</td><td>${money(o.total)}</td><td>${date(o.deadline)}</td><td><span class="status ${o.status}">${o.status}</span></td><td><button class="text-button detail" data-id="${escape(o.id)}">View order ↗</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty"><strong>No orders here yet.</strong>Create a customer order or load the demo from Overview.</div>';
+  $('#order-list').innerHTML = orders.length ? `<div class="table-wrap"><table><thead><tr><th>ORDER / PRODUCT</th><th>QUANTITY</th><th>TOTAL</th><th>DEADLINE · PKT</th><th>PAYMENT</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>${orders.map(o => `<tr><td><strong>${escape(o.id)}</strong><small>${escape(o.product)}</small></td><td>${o.quantity}</td><td>${money(o.total)}</td><td>${date(o.deadline)}</td><td><small class="pay-status ${escape(o.payment_status)}">${escape(o.paymentStatusLabel)}</small></td><td><span class="status ${o.status}">${o.status}</span></td><td><button class="text-button detail" data-id="${escape(o.id)}">View order ↗</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty"><strong>No orders here yet.</strong>Create a customer order or load the demo from Overview.</div>';
   document.querySelectorAll('.detail').forEach(b => b.onclick = () => showOrder(b.dataset.id));
-  const queryForm = document.createElement('form');
-  queryForm.id = 'status-query';
-  queryForm.innerHTML = '<label for="status-message">Ask the Fulfillment Agent</label><div><input id="status-message" maxlength="2000" placeholder="Mera order EC-… kahan hai? / How many orders are in Production?" required><button class="secondary" type="submit">Ask ↗</button></div><div id="status-answer" aria-live="polite"></div>';
-  $('#order-list').prepend(queryForm);
-  queryForm.onsubmit = async event => {
-    event.preventDefault();
-    const button = queryForm.querySelector('button'); button.disabled = true;
-    try {
-      const result = await api('fulfillment', {text:$('#status-message').value});
-      $('#status-answer').innerHTML = `<p class="agent-answer">${escape(result.reply)}</p>${stepsHtml(result.trace, 'Fulfillment Agent steps')}`;
-      if (result.order) await showOrder(result.order.id);
-    }
-    catch(e) { notice(e.message,true); }
-    finally { button.disabled = false; }
-  };
 }
-async function showOrder(orderId) {
+async function showOrder(orderId, scroll = true) {
   try {
     const data = await api('fulfillment', { orderId });
     const o = data.order, next = state.stages[state.stages.indexOf(o.status) + 1];
     $('#order-detail').hidden = false;
-    $('#order-detail').innerHTML = `<p class="eyebrow">FULFILLMENT AGENT · STORED ORDER STATE</p><h2>${escape(o.id)}</h2><p>${escape(data.reply)}</p><div class="timeline">${o.history.map(h => `<div><strong>${escape(h.status)}</strong><small>${date(h.at)} PKT</small></div>`).join('')}</div>${data.risks.map(r => `<p class="out">△ ${escape(r.message)}</p>`).join('')}${next ? `<button class="primary" id="advance">Move to ${next} →</button>` : '<span class="status">Delivered · journey complete</span>'}`;
+    $('#order-detail').innerHTML = `<p class="eyebrow">FULFILLMENT AGENT · STORED ORDER STATE</p><h2>${escape(o.id)}</h2><p>${escape(data.reply)}</p><div class="timeline">${o.history.map(h => `<div><strong>${escape(h.status)}</strong><small>${date(h.at)} PKT</small></div>`).join('')}</div><p class="muted">Payment: ${escape(o.paymentLabel)} · <span class="pay-status ${escape(o.payment_status)}">${escape(o.paymentStatusLabel)}</span></p>${data.risks.map(r => `<p class="out">△ ${escape(r.message)}</p>`).join('')}${o.payment_status === 'awaiting_transfer' ? '<button class="secondary" id="mark-paid">Mark bank transfer received</button> ' : ''}${next ? `<button class="primary" id="advance">Move to ${next} →</button>` : '<span class="status">Delivered · journey complete</span>'}`;
+    if ($('#mark-paid')) $('#mark-paid').onclick = () => action($('#mark-paid'), async () => { await api('payment-received', { orderId }); await showOrder(orderId); }, 'Payment marked as received.');
     if (next) $('#advance').onclick = () => action($('#advance'), async () => { await api('status', { orderId, status:next }); await showOrder(orderId); }, `Order moved to ${next}.`);
-    $('#order-detail').scrollIntoView({ block:'nearest' });
+    if (scroll) $('#order-detail').scrollIntoView({ block:'nearest' });
   } catch(e) { notice(e.message, true); }
 }
 $('#order-filter').onchange = renderOrders;
 function renderCatalog() {
   const query = $('#catalog-search').value.toLowerCase();
   const products = state.catalog.filter(p => `${p.name} ${p.category}`.toLowerCase().includes(query));
-  $('#catalog-grid').innerHTML = products.length ? products.map(p => `<article class="product-card"><img class="product-photo" src="${escape(p.image)}" alt="${escape(p.name)}" width="600" height="600" loading="lazy" decoding="async"><p class="eyebrow">${escape(p.category)}</p><h3>${escape(p.name)}</h3><p class="delivery-summary">${escape(p.deliveryInfo?.label || '')}</p><div class="product-bottom"><strong>${money(p.price)}</strong><small class="${p.stock ? '' : 'out'}">${p.stock ? `${p.stock} available` : 'Out of stock'}</small></div></article>`).join('') : '<p class="empty">No matching products.</p>';
+  $('#catalog-grid').innerHTML = products.length ? products.map(p => `<article class="product-card">${p.image ? `<img class="product-photo" src="${escape(p.image)}" alt="${escape(p.name)}" width="600" height="600" loading="lazy" decoding="async">` : `<div class="product-photo product-placeholder" aria-hidden="true">${escape(p.name.slice(0,1))}</div>`}<p class="eyebrow">${escape(p.category)}</p><h3>${escape(p.name)}</h3><p class="delivery-summary">${escape(p.deliveryInfo?.label || '')}</p><div class="product-bottom"><strong>${money(p.price)}</strong><small class="${p.stock ? '' : 'out'}">${p.stock ? `${p.stock} available` : 'Out of stock'}</small></div></article>`).join('') : '<p class="empty">No matching products.</p>';
 }
 $('#catalog-search').oninput = renderCatalog;
 function renderActivity() {
@@ -107,5 +96,38 @@ $('#scan').onclick = async () => {
 };
 const showScan = result => { $('#scan-result').innerHTML = `<p class="agent-answer">${escape(result.reply)}</p>${stepsHtml(result.trace, 'Fulfillment Agent steps')}`; };
 $('#load-demo').onclick = () => action($('#load-demo'), async () => { const data = await api('demo', {}); showScan(data.scan); }, 'Three sample orders loaded. The Fulfillment Agent reviewed them and wrote alerts.');
+/* ---------------- Seller Assistant ---------------- */
+const assistantHistory = [];
+function assistantBubble(role, html) {
+  const node = document.createElement('div'); node.className = `message ${role}`; node.innerHTML = html;
+  $('#assistant-messages').append(node); $('#assistant-messages').scrollTop = $('#assistant-messages').scrollHeight; return node;
+}
+const actionLabel = { status_update:'Order stage', payment_received:'Payment', new_product:'New product', stock_update:'Stock' };
+function renderPending() {
+  const pending = state.pendingActions || [];
+  $('#pending-count').hidden = !pending.length; $('#pending-count').textContent = pending.length;
+  $('#pending-actions').innerHTML = pending.length ? pending.map(a => `<div class="action-card"><p class="eyebrow">${escape(actionLabel[a.type] || a.type)}</p><p>${escape(a.summary)}</p><div class="action-buttons"><button class="primary apply-action" data-id="${escape(a.id)}">Apply</button><button class="secondary dismiss-action" data-id="${escape(a.id)}">Dismiss</button></div></div>`).join('') : '<p class="muted">Nothing waiting. Give the assistant an instruction and the prepared change will appear here.</p>';
+  document.querySelectorAll('.apply-action').forEach(b => b.onclick = () => action(b, () => api('assistant/apply', { actionId:b.dataset.id }), 'Change applied.'));
+  document.querySelectorAll('.dismiss-action').forEach(b => b.onclick = () => action(b, () => api('assistant/dismiss', { actionId:b.dataset.id }), 'Change dismissed. Nothing was changed.'));
+}
+assistantBubble('assistant', escape('Hi! Ask me about any order, or tell me what to change. For example: "EC-1A2B3C4D ko Packed kar do" or "add product Brownie Box price 1200".'));
+$('#assistant-form').onsubmit = async event => {
+  event.preventDefault();
+  const text = $('#assistant-message').value.trim(); if (!text) return;
+  const button = $('#assistant-send'); button.disabled = true; button.textContent = 'Thinking…';
+  assistantBubble('user', escape(text));
+  try {
+    const result = await api('assistant', { text, history: assistantHistory });
+    assistantHistory.push({ role:'user', content:text }, { role:'assistant', content:result.reply });
+    assistantBubble('assistant', `${escape(result.reply)}${stepsHtml(result.trace, 'Seller Assistant steps')}`);
+    $('#assistant-message').value = '';
+    await refresh();
+    if (result.order) await showOrder(result.order.id, false);
+  } catch(e) { notice(e.message, true); }
+  finally { button.disabled = false; button.textContent = 'Send ↗'; }
+};
+$('#assistant-message').onkeydown = event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); $('#assistant-form').requestSubmit(); } };
+document.querySelectorAll('#assistant-suggestions .suggestion').forEach(b => b.onclick = () => { $('#assistant-message').value = b.textContent; $('#assistant-message').focus(); });
+
 async function init() { try { await refresh(); } catch(error) { notice(error.message,true); } }
 init();

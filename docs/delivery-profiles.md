@@ -1,34 +1,34 @@
 # Gift Studio delivery policies
 
-These are configurable policies for this example business, not researched universal delivery guarantees. All exact proposals are computed from the current PKT time and quantity. The catalog summaries describe typical small orders; bulk quantities can take longer.
+These are configurable policies for this example business, not researched universal delivery guarantees. All exact estimates are computed from the current PKT time and quantity. Bulk quantities take longer (production and packing scale per batch of up to ten items).
 
-Preparation and local delivery operate daily from 09:00 to 18:00 Pakistan time. Courier dispatch operates Monday–Saturday, with a 15:00 cutoff. Courier transit excludes Sunday; estimated courier arrival is 16:00 on the applicable business day. Preparation completed after the dispatch cutoff waits for the next courier day. Public holidays, addresses/distance, live carrier capacity, and production queues are not modeled.
+The shop prepares and delivers daily from 09:00 to 21:00 Pakistan time, using its own in-city riders. Each product has a same-day cutoff: orders after the cutoff start the next morning at 09:00. Work never runs in closed hours, so no delivery is planned for the middle of the night.
 
-| Product | Preparation at standard quantity | Delivery method | Customer-facing policy |
-| --- | --- | --- | --- |
-| Ready-made Birthday Cake | 1 working hour | 2 local service hours | Same-day before 15:00; next service day after cutoff |
-| Custom Birthday Cake | 17.5 working hours | 2 local service hours | Allow 2–3 preparation days; exact date shown before approval |
-| Birthday Hamper | 4 working hours | 1 courier business day after dispatch | Assembly plus 1–2 courier business days |
-| Chocolate Box | 1 working hour | 1 courier business day | Ready stock plus courier transit |
-| Flower Bouquet | 1.5 working hours | 2 local service hours | Same-day before 14:00; next service day after cutoff |
-| Custom Mug | 9 working hours | 2 courier business days | Typically 2–4 working days including personalization |
-| Gift Basket | 5 working hours | 1 courier business day | Assembly plus courier transit |
-| Teddy Bear | 1 working hour | 1 courier business day | Ready stock plus courier transit |
-| Cookie Box | 5 working hours | 2 local service hours | Fresh bake; same-day before 11:00, otherwise next service day |
-| Scented Candle | 1 working hour | 1 courier business day | Ready stock plus courier transit |
-| Premium Hamper | 10 working hours | 2 courier business days | Typically 2–4 working days including premium assembly |
-| Eid Hamper | 10 working hours | 2 courier business days | Seasonal assembly; currently out of stock |
-| Greeting Card | 0.75 working hour | 1 courier business day | Ready stock plus courier transit |
+| Product | Preparation (1 item) | Rider delivery | Same-day cutoff | Typical total |
+| --- | --- | --- | --- | --- |
+| Ready-made Birthday Cake | 0.75 h | 1.5 h | 18:00 | about 2–3 hours |
+| Custom Birthday Cake | 6 h | 1.5 h | 13:00 | about 7–8 hours |
+| Birthday Hamper | 1.5 h | 2 h | 17:00 | about 3–4 hours |
+| Chocolate Box | 0.75 h | 2 h | 18:00 | about 2–3 hours |
+| Flower Bouquet | 1 h | 1.5 h | 18:00 | about 2–3 hours |
+| Custom Mug | 3.5 h | 2 h | 15:00 | about 5–6 hours |
+| Gift Basket | 1.5 h | 2 h | 17:00 | about 3–4 hours |
+| Teddy Bear | 0.75 h | 2 h | 18:00 | about 2–3 hours |
+| Cookie Box | 2 h | 1.5 h | 17:00 | about 3–4 hours |
+| Scented Candle | 0.75 h | 2 h | 18:00 | about 2–3 hours |
+| Premium Hamper | 3 h | 2 h | 16:00 | about 5–6 hours |
+| Eid Hamper | 3 h | 2 h | 16:00 | about 5–6 hours (currently out of stock) |
+| Greeting Card | 0.75 h | 2 h | 18:00 | about 2–3 hours |
 
-The production and packing parts scale per batch of up to ten items. Unknown products use a conservative standard fallback; unsupported/out-of-stock catalog items still cannot be ordered.
+Products the seller adds through the Seller Assistant get their own preparation and delivery hours (saved with the product). Courier delivery (Monday–Saturday, 17:00 dispatch cutoff, Sunday excluded) is still supported in code for such products.
 
-Examples under these policies:
+Examples (Friday 27 Nov 2026):
 
-- Ready-made cake ordered Friday 27 Nov 2026 at 10:00 PKT: earliest estimate 13:00 the same day.
-- Ready-made cake ordered after 15:00: next-day local service, rather than overnight delivery.
-- Custom cake ordered Friday at 10:00 PKT: Sunday 29 Nov at approximately 12:00 PKT, because local preparation/delivery operate daily.
-- Birthday Hamper ordered Friday at 15:00 PKT: preparation finishes Saturday, then the courier arrives Monday; Sunday is excluded from courier transit.
+- Ready-made cake ordered at 10:00 PKT: estimate 13:00 the same day.
+- Ready-made cake ordered at 21:00 PKT: next morning, about 12:00.
+- Custom cake ordered at 10:00 PKT: estimate 18:00 the same day.
+- Custom cake ordered at 15:00 PKT (after the 13:00 cutoff): next day about 17:00.
 
-If the requested deadline is earlier than the computed estimate, timing approval is required before final confirmation. Approving the time alone creates no order. A 15-minute expiry and draft/price/policy fingerprint reject stale consent.
+If the requested deadline is earlier than the estimate, the customer must approve the new time before confirming. Approving the time alone creates no order. A 15-minute expiry and a draft/price/policy fingerprint reject stale approvals.
 
-New orders persist the policy/calendar snapshot in fulfillment_plan. Stuck-stage and deadline-risk checks use the same calendar and do not count closed preparation hours as working time. Legacy orders retain their prior saved policy. Changing the policy configuration affects new quotes rather than rewriting old customer commitments.
+New orders save the policy in fulfillment_plan, so changing these numbers later does not rewrite old orders.

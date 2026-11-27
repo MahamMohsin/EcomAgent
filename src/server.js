@@ -6,13 +6,15 @@ import { randomUUID } from 'node:crypto';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { Store, DomainError, stages } from './store.js';
-import { makeIntake, makeFulfillment, intakeMessage, confirmOrder, approveDelivery, runMonitor, askFulfillment, orderView } from './agents.js';
+import { bankDetails } from './payment.js';
+import { makeIntake, makeFulfillment, makeSellerAssistant, intakeMessage, confirmOrder, approveDelivery, runMonitor, askFulfillment, askSellerAssistant, orderView } from './agents.js';
 
 export function createApp(store = new Store(process.env.DB_PATH || 'data/ecomagent.sqlite'), mode = process.env.AGENT_MODE || 'demo') {
   if (!['demo', 'llm'].includes(mode)) throw new Error('AGENT_MODE must be demo or llm.');
   const access = new Access(store);
   const intake = makeIntake(store, mode);
   const fulfillment = makeFulfillment(store, mode);
+  const assistant = makeSellerAssistant(store, mode);
   // Only one monitoring run at a time (timer, manual scan and demo loading can overlap).
   const scan = () => serialized('__monitor__', () => runMonitor(store, fulfillment));
   const locks = new Map();
@@ -30,7 +32,7 @@ export function createApp(store = new Store(process.env.DB_PATH || 'data/ecomage
     try {
       const url = new URL(req.url, 'http://localhost');
       if (!url.pathname.startsWith('/api/')) {
-        const assets = { '/': ['welcome.html', 'text/html; charset=utf-8'], '/shop': ['shop.html', 'text/html; charset=utf-8'], '/seller': ['index.html', 'text/html; charset=utf-8'], '/shop.js': ['shop.js', 'text/javascript'], '/seller.js': ['seller.js', 'text/javascript'], '/portal.css': ['portal.css', 'text/css'], '/app.js': ['app.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'] };
+        const assets = { '/': ['welcome.html', 'text/html; charset=utf-8'], '/shop': ['shop.html', 'text/html; charset=utf-8'], '/seller': ['index.html', 'text/html; charset=utf-8'], '/shop.js': ['shop.js', 'text/javascript'], '/seller.js': ['seller.js', 'text/javascript'], '/portal.css': ['portal.css', 'text/css'], '/app.js': ['app.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'], '/theme.css': ['theme.css', 'text/css'] };
         for(const p of store.catalog())if(p.image && /^\/assets\/products\/[a-z0-9-]+\.png$/.test(p.image))assets[p.image]=[p.image.slice(1),'image/png'];
         const asset = assets[url.pathname];
         if (!asset || req.method !== 'GET') return send(404, { error: 'Page not found.' });
@@ -40,9 +42,9 @@ export function createApp(store = new Store(process.env.DB_PATH || 'data/ecomage
       }
       if (req.method === 'GET') {
         if (url.pathname === '/api/auth/me') return send(200, {configured:access.configured(), seller:!!access.identity(req,'seller')});
-        if (url.pathname === '/api/customer/state') { access.customer(req,res); return send(200,{mode,fallback:providerStatus(),catalog:store.catalog(),orders:access.customerOrders(req)}); }
+        if (url.pathname === '/api/customer/state') { access.customer(req,res); return send(200,{mode,fallback:providerStatus(),catalog:store.catalog(),orders:access.customerOrders(req),bank:bankDetails}); }
         if (url.pathname === '/api/state') access.seller(req);
-        if (url.pathname === '/api/state') return send(200, { mode, fallback: providerStatus(), catalog: store.catalog(), orders: store.orders(), alerts: store.alerts(), activity: store.activity(), stages });
+        if (url.pathname === '/api/state') return send(200, { mode, fallback: providerStatus(), catalog: store.catalog(), orders: store.orders(), alerts: store.alerts(), activity: store.activity(), stages, pendingActions: store.pendingActions() });
         const sessionMatch = url.pathname.match(/^\/api\/sessions\/([a-zA-Z0-9-]{1,80})$/);
         if (sessionMatch) { access.requireOwner(req,sessionMatch[1]); return send(200,store.session(sessionMatch[1])); }
         return send(404, { error: 'Endpoint not found.' });
@@ -56,7 +58,7 @@ export function createApp(store = new Store(process.env.DB_PATH || 'data/ecomage
       let body;
       try { body = JSON.parse(raw || '{}'); } catch { return send(400, { error: 'Invalid JSON.' }); }
       if (!body || typeof body !== 'object' || Array.isArray(body)) throw new DomainError('Expected an object.');
-      if (['/api/status','/api/fulfillment','/api/scan','/api/acknowledge','/api/demo'].includes(url.pathname)) access.seller(req);
+      if (['/api/status','/api/payment-received','/api/fulfillment','/api/scan','/api/acknowledge','/api/demo','/api/assistant','/api/assistant/apply','/api/assistant/dismiss'].includes(url.pathname)) access.seller(req);
       if (url.pathname === '/api/auth/setup') { access.setup(req,body.password); access.issue(req,res,'seller'); return send(200,{ok:true}); }
       if (url.pathname === '/api/auth/login') { access.login(req,body.password); access.issue(req,res,'seller'); return send(200,{ok:true}); }
       if (url.pathname === '/api/auth/logout') { access.logout(req,res); return send(200,{ok:true}); }
@@ -88,12 +90,22 @@ export function createApp(store = new Store(process.env.DB_PATH || 'data/ecomage
         return send(200, await serialized(body.sessionId, () => confirmOrder(store, body.sessionId, body.revision)));
       }
       if (url.pathname === '/api/status') return send(200, store.transition(String(body.orderId), body.status));
+      if (url.pathname === '/api/payment-received') return send(200, store.markPaid(String(body.orderId)));
       if (url.pathname === '/api/fulfillment') {
         // Seller clicked "View order": plain database read.
         if (body.orderId) return send(200, orderView(store, String(body.orderId)));
         // Natural-language question: the Fulfillment Agent decides which read tools to use.
         if (typeof body.text !== 'string' || !body.text.trim() || body.text.length > 2000) throw new DomainError('Ask a question of 1–2000 characters.');
         return send(200, await askFulfillment(store, fulfillment, body.text.trim()));
+      }
+      if (url.pathname === '/api/assistant') {
+        if (typeof body.text !== 'string' || !body.text.trim() || body.text.length > 2000) throw new DomainError('Write a message of 1–2000 characters.');
+        const history = Array.isArray(body.history) ? body.history.filter(m => m && ['user', 'assistant'].includes(m.role) && typeof m.content === 'string' && m.content.length <= 2000).slice(-6) : [];
+        return send(200, await serialized('__assistant__', () => askSellerAssistant(store, assistant, body.text.trim(), { history })));
+      }
+      if (url.pathname === '/api/assistant/apply' || url.pathname === '/api/assistant/dismiss') {
+        if (typeof body.actionId !== 'string') throw new DomainError('Action is required.');
+        return send(200, await serialized('__assistant__', () => store.decideAction(body.actionId, url.pathname.endsWith('/apply'))));
       }
       if (url.pathname === '/api/scan') return send(200, await scan());
       if (url.pathname === '/api/acknowledge') { store.acknowledge(String(body.alertId)); return send(200, { ok: true }); }

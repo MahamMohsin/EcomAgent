@@ -24,7 +24,7 @@ test('customer and seller boundaries: login, ownership, tracking, persistence, a
     const a=await(await alice.request('/api/customer/conversation',{})).json();
     const b=await(await bob.request('/api/customer/conversation',{})).json();
     assert.notEqual(a.id,b.id);
-    const draft=await(await alice.request('/api/chat',{sessionId:a.id,text:'2 custom mugs budget 2000 in 10 days'})).json();assert.equal(draft.preview.total,1300);
+    const draft=await(await alice.request('/api/chat',{sessionId:a.id,text:'2 custom mugs budget 2000 in 10 days, cash on delivery'})).json();assert.equal(draft.preview.total,1300);
     assert.equal((await bob.request('/api/sessions/'+a.id)).status,403);
     assert.equal((await bob.request('/api/chat',{sessionId:a.id,text:'quantity 20'})).status,403);
     assert.equal((await bob.request('/api/confirm',{sessionId:a.id,revision:draft.preview.revision})).status,403);

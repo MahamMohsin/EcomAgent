@@ -36,3 +36,37 @@ Changed: `src/agents.js`, `src/store.js`, `src/server.js`, `src/extraction.js`, 
 ## Update 27 Nov 2026
 - Offline agent now understands typos like "busgt", "total … 2000", a quantity at the start ("2, …"), "x2", and dates like "in 3 days", "3 din", "next week".
 - If it really can't understand a message, it says so and shows an example, instead of repeating the same questions.
+
+## Update 27 Nov 2026 (evening) — faster delivery, payment, Seller Assistant
+
+### 1. Faster delivery times
+- The shop now works 9am–9pm and delivers inside the city with its own riders.
+- Every product got a shorter time. Example: custom cake was 17.5 hours of preparation, now 6 hours (about 7–8 hours in total). Ready-made cake about 2–3 hours.
+- Full table: `docs/delivery-profiles.md`. All numbers are in one place: `src/delivery.js`.
+- The confusing "Elapsed estimate … hours incl. closed hours" line was removed from the customer page.
+
+### 2. Payment: COD or bank transfer
+- The Intake Agent now asks "cash on delivery (COD) or bank transfer?". The order cannot be confirmed without an answer.
+- Bank transfer shows the shop's bank details (demo values in `src/payment.js`).
+- COD orders become Paid when delivered. Bank transfer orders wait until the seller marks the money as received.
+
+### 3. Seller Assistant (new, third agent)
+- New "Seller assistant" page in the seller workspace.
+- The seller can ask about orders, or tell it to: move an order to the next stage, mark a bank transfer as received, add a new product, or change stock.
+- It chooses its own tools (LangGraph loop, same as the other agents).
+- Safety: it can only PREPARE a change. The change waits on a card until the seller presses Apply (or Dismiss). Code checks the rules again when Apply is pressed.
+- Products added by the seller can be ordered by customers straight away.
+
+### 4. Agentic properties
+- Still intact. All three agents are LangGraph think → tool → think loops. Live mode uses the LLM; offline mode uses rule-based planners in the same loop.
+- Evaluation numbers did not change (offline run).
+
+### 5. UI fixes
+- Order brief and My orders show payment; seller orders table has a Payment column and a "Mark bank transfer received" button.
+- Seller Assistant page with prepared-change cards and a count on the sidebar.
+- Products without a photo show a letter placeholder.
+- Small-screen fixes for the top bar and alert cards.
+
+### Files
+New: `src/payment.js`, `test/payment.test.js`, `test/seller-assistant.test.js`.
+Changed: `src/delivery.js`, `src/store.js`, `src/tools.js`, `src/agents.js`, `src/planners.js`, `src/extraction.js`, `src/language.js`, `src/server.js`, `public/*`, tests, docs.

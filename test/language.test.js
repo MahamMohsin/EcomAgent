@@ -17,7 +17,7 @@ test('offline conversation changes language without changing stored order facts'
     const graph=makeIntake(store);
     const english=await intakeMessage(store,graph,'language','I need 2 custom mugs');
     assert.equal(english.language,'en');assert.match(english.reply,/What is your total budget/);
-    const roman=await intakeMessage(store,graph,'language','budget 2000, jumma tak');
+    const roman=await intakeMessage(store,graph,'language','budget 2000, jumma tak, cod');
     assert.equal(roman.language,'ur-Latn');assert.match(roman.reply,/Order review karein/);assert.equal(roman.preview.total,1300);
     const switched=await intakeMessage(store,graph,'language','Please change quantity 3');
     assert.equal(switched.language,'en');assert.match(switched.reply,/Ready to review/);assert.equal(switched.preview.total,1950);
@@ -48,7 +48,7 @@ test('live prompt specifies English after Roman Urdu history and keeps tool flow
 test('deadline alert customer draft follows stored customer language',async()=>{
   const store=new Store();try{
     const intake=makeIntake(store);
-    const draft=await intakeMessage(store,intake,'alert-language','Mujhe 2 custom mugs chahiye budget 2000 in 10 days');
+    const draft=await intakeMessage(store,intake,'alert-language','Mujhe 2 custom mugs chahiye budget 2000 in 10 days, cod');
     const order=confirmOrder(store,'alert-language',draft.preview.revision);
     const result=await runMonitor(store,makeFulfillment(store),{now:new Date(Date.parse(order.deadline)+3600000)});
     const alert=result.alerts.find(a=>a.kind==='deadline');assert.match(alert.customer_message,/Aapke order/);

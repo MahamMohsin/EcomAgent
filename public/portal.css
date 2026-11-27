@@ -4,3 +4,46 @@
 .timing-warning{color:var(--amber);font-size:13px;font-weight:600}
 
 .product-photo{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:var(--cream);border-radius:8px;margin-bottom:18px}.delivery-summary{font-size:11px;line-height:1.6;color:var(--muted);min-height:36px;margin:0 0 16px}.product-card h3{margin-bottom:9px}
+
+/* ---- Payment ---- */
+.bank-box{display:flex;flex-direction:column;gap:3px;margin:16px 0 4px;padding:14px 16px;background:var(--cream);border:1px solid var(--border);border-left:3px solid var(--green);border-radius:8px;font-size:12px}
+.bank-box strong{font-size:12px;margin-bottom:3px}
+.bank-box span{color:var(--muted);overflow-wrap:anywhere}
+.pay-status{font-size:10px;padding:3px 8px;border-radius:5px;background:var(--mint);color:var(--green);white-space:nowrap}
+.pay-status.awaiting_transfer{background:var(--amber-bg);color:var(--amber)}
+.pay-status.collect_on_delivery{background:var(--blue-bg);color:var(--blue)}
+td .pay-status{display:inline-block;color:inherit}
+td small.pay-status.awaiting_transfer{color:var(--amber)}
+td small.pay-status.collect_on_delivery{color:var(--blue)}
+td small.pay-status.paid{color:var(--green)}
+#mark-paid{margin-right:8px}
+
+/* ---- Seller Assistant ---- */
+.chat-form{display:flex;align-items:center;gap:10px;padding:18px 20px;margin-top:12px;border-top:1px solid var(--border)}
+.chat-form textarea{min-height:56px}
+.assistant-layout .suggestions{padding:14px 20px 0}
+.assistant-layout .messages{height:420px}
+.assistant-layout .agent-steps{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:11px}
+.assistant-layout .agent-steps ol{margin:4px 0 0;padding-left:18px}
+.action-card{border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+.action-card .eyebrow{margin:0 0 6px;color:var(--amber)}
+.action-card>p:not(.eyebrow){margin:0 0 12px;font-size:12px}
+.action-buttons{display:flex;gap:8px}
+.review-panel .action-buttons .primary,.review-panel .action-buttons .secondary{width:auto;flex:1;margin-top:0}
+.nav-count{margin-left:auto;font-size:10px;min-width:20px;text-align:center;padding:1px 7px;border-radius:10px;background:var(--amber-bg);color:var(--amber);font-weight:650}
+.heading-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+
+/* ---- Products added by the seller have no photo yet ---- */
+.product-placeholder{display:grid;place-items:center;font-family:Georgia,serif;font-size:64px;color:var(--green)}
+
+/* ---- Small screens ---- */
+@media(max-width:540px){
+  .topbar{height:auto;padding:12px 0;flex-wrap:wrap;gap:6px}
+  .alert-content{flex-basis:100%}
+  .alert-card .text-button{margin-left:auto}
+  .heading-actions{justify-content:flex-start}
+  .chat-form{padding:14px;gap:8px}
+  .chat-form button{padding:11px}
+  .assistant-layout .messages{height:340px}
+  .bank-box{font-size:11px}
+}

@@ -13,12 +13,12 @@
     ],
     "image": "/assets/products/birthday-hamper.png",
     "deliveryInfo": {
-      "label": "Assembled to order · 1–2 courier business days",
-      "method": "courier",
-      "serviceHours": "09:00–18:00 PKT",
-      "cutoff": null,
-      "preparationHours": 4,
-      "transitText": "1 courier business day"
+      "label": "Packed to order · delivered in 3–4 hours",
+      "method": "local",
+      "serviceHours": "9am–9pm PKT",
+      "cutoff": 17,
+      "preparationHours": 1.5,
+      "transitText": "2 local delivery hours"
     }
   },
   {
@@ -34,12 +34,12 @@
     ],
     "image": "/assets/products/chocolate-box.png",
     "deliveryInfo": {
-      "label": "Ready stock · 1–2 courier business days",
-      "method": "courier",
-      "serviceHours": "09:00–18:00 PKT",
-      "cutoff": null,
-      "preparationHours": 1,
-      "transitText": "1 courier business day"
+      "label": "Ready stock · delivered in 2–3 hours",
+      "method": "local",
+      "serviceHours": "9am–9pm PKT",
+      "cutoff": 18,
+      "preparationHours": 0.75,
+      "transitText": "2 local delivery hours"
     }
   },
   {
@@ -56,12 +56,12 @@
     ],
     "image": "/assets/products/flower-bouquet.png",
     "deliveryInfo": {
-      "label": "Fresh bouquet · same-day local before 2pm",
+      "label": "Fresh bouquet · delivered in 2–3 hours",
       "method": "local",
-      "serviceHours": "09:00–18:00 PKT",
-      "cutoff": 14,
-      "preparationHours": 1.5,
-      "transitText": "2 local delivery hours"
+      "serviceHours": "9am–9pm PKT",
+      "cutoff": 18,
+      "preparationHours": 1,
+      "transitText": "1.5 local delivery hours"
     }
   },
   {
@@ -78,12 +78,12 @@
     ],
     "image": "/assets/products/custom-mug.png",
     "deliveryInfo": {
-      "label": "Personalized · 2–4 working days",
-      "method": "courier",
-      "serviceHours": "09:00–18:00 PKT",
-      "cutoff": null,
-      "preparationHours": 9,
-      "transitText": "2 courier business days"
+      "label": "Personalized · delivered in 5–6 hours",
+      "method": "local",
+      "serviceHours": "9am–9pm PKT",
+      "cutoff": 15,
+      "preparationHours": 3.5,
+      "transitText": "2 local delivery hours"
     }
   },
   {
@@ -99,12 +99,12 @@
     ],
     "image": "/assets/products/gift-basket.png",
     "deliveryInfo": {
-      "label": "Assembled to order · 1–2 courier business days",
-      "method": "courier",
-      "serviceHours": "09:00–18:00 PKT",
-      "cutoff": null,
-      "preparationHours": 5,
-      "transitText": "1 courier business day"
+      "label": "Packed to order · delivered in 3–4 hours",
+      "method": "local",
+      "serviceHours": "9am–9pm PKT",
+      "cutoff": 17,
+      "preparationHours": 1.5,
+      "transitText": "2 local delivery hours"
     }
   },
   {
@@ -120,12 +120,12 @@
     ],
     "image": "/assets/products/teddy-bear.png",
     "deliveryInfo": {
-      "label": "Ready stock · 1–2 courier business days",
-      "method": "courier",
-      "serviceHours": "09:00–18:00 PKT",
-      "cutoff": null,
-      "preparationHours": 1,
-      "transitText": "1 courier business day"
+      "label": "Ready stock · delivered in 2–3 hours",
+      "method": "local",
+      "serviceHours": "9am–9pm PKT",
+      "cutoff": 18,
+      "preparationHours": 0.75,
+      "transitText": "2 local delivery hours"
     }
   },
   {
@@ -146,12 +146,12 @@
     ],
     "image": "/assets/products/birthday-cake.png",
     "deliveryInfo": {
-      "label": "Ready-made · same-day local before 3pm",
+      "label": "Ready-made · delivered in about 2 hours",
       "method": "local",
-      "serviceHours": "09:00–18:00 PKT",
-      "cutoff": 15,
-      "preparationHours": 1,
-      "transitText": "2 local delivery hours"
+      "serviceHours": "9am–9pm PKT",
+      "cutoff": 18,
+      "preparationHours": 0.75,
+      "transitText": "1.5 local delivery hours"
     }
   },
   {
@@ -172,12 +172,12 @@
     ],
     "image": "/assets/products/custom-birthday-cake.png",
     "deliveryInfo": {
-      "label": "Made to order · allow 2–3 preparation days",
+      "label": "Made to order · delivered in 7–8 hours",
       "method": "local",
-      "serviceHours": "09:00–18:00 PKT",
-      "cutoff": null,
-      "preparationHours": 17.5,
-      "transitText": "2 local delivery hours"
+      "serviceHours": "9am–9pm PKT",
+      "cutoff": 13,
+      "preparationHours": 6,
+      "transitText": "1.5 local delivery hours"
     }
   },
   {
@@ -193,12 +193,12 @@
     ],
     "image": "/assets/products/cookie-box.png",
     "deliveryInfo": {
-      "label": "Freshly baked · same-day local before 11am",
+      "label": "Freshly baked · delivered in 3–4 hours",
       "method": "local",
-      "serviceHours": "09:00–18:00 PKT",
-      "cutoff": 11,
-      "preparationHours": 5,
-      "transitText": "2 local delivery hours"
+      "serviceHours": "9am–9pm PKT",
+      "cutoff": 17,
+      "preparationHours": 2,
+      "transitText": "1.5 local delivery hours"
     }
   },
   {
@@ -214,12 +214,12 @@
     ],
     "image": "/assets/products/scented-candle.png",
     "deliveryInfo": {
-      "label": "Ready stock · 1–2 courier business days",
-      "method": "courier",
-      "serviceHours": "09:00–18:00 PKT",
-      "cutoff": null,
-      "preparationHours": 1,
-      "transitText": "1 courier business day"
+      "label": "Ready stock · delivered in 2–3 hours",
+      "method": "local",
+      "serviceHours": "9am–9pm PKT",
+      "cutoff": 18,
+      "preparationHours": 0.75,
+      "transitText": "2 local delivery hours"
     }
   },
   {
@@ -234,12 +234,12 @@
     ],
     "image": "/assets/products/premium-hamper.png",
     "deliveryInfo": {
-      "label": "Premium assembly · 2–4 working days",
-      "method": "courier",
-      "serviceHours": "09:00–18:00 PKT",
-      "cutoff": null,
-      "preparationHours": 10,
-      "transitText": "2 courier business days"
+      "label": "Premium packing · delivered in 5–6 hours",
+      "method": "local",
+      "serviceHours": "9am–9pm PKT",
+      "cutoff": 16,
+      "preparationHours": 3,
+      "transitText": "2 local delivery hours"
     }
   },
   {
@@ -254,12 +254,12 @@
     ],
     "image": "/assets/products/eid-hamper.png",
     "deliveryInfo": {
-      "label": "Seasonal assembly · 2–4 working days",
-      "method": "courier",
-      "serviceHours": "09:00–18:00 PKT",
-      "cutoff": null,
-      "preparationHours": 10,
-      "transitText": "2 courier business days"
+      "label": "Seasonal packing · delivered in 5–6 hours",
+      "method": "local",
+      "serviceHours": "9am–9pm PKT",
+      "cutoff": 16,
+      "preparationHours": 3,
+      "transitText": "2 local delivery hours"
     }
   },
   {
@@ -275,12 +275,12 @@
     ],
     "image": "/assets/products/greeting-card.png",
     "deliveryInfo": {
-      "label": "Ready stock · 1–2 courier business days",
-      "method": "courier",
-      "serviceHours": "09:00–18:00 PKT",
-      "cutoff": null,
+      "label": "Ready stock · delivered in 2–3 hours",
+      "method": "local",
+      "serviceHours": "9am–9pm PKT",
+      "cutoff": 18,
       "preparationHours": 0.75,
-      "transitText": "1 courier business day"
+      "transitText": "2 local delivery hours"
     }
   }
 ]

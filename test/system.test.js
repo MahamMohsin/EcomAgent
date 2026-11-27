@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const future = () => new Date(Date.now() + 10 * 86400000).toISOString();
-const valid = () => ({ productId: 'birthday-hamper', quantity: 3, budget: 5000, deadline: future() });
+const valid = () => ({ productId: 'birthday-hamper', quantity: 3, budget: 5000, deadline: future(), paymentMethod: 'cod' });
 const tools = trace => trace.map(s => s.tool);
 
 /* ---------- Intake Agent ---------- */
@@ -22,7 +22,7 @@ test('clarification retains fields, stale preview is rejected, confirmation is i
     const a = await intakeMessage(s, graph, 'conversation', 'Mujhe 2 custom mugs chahiye');
     assert.equal(a.preview, null); assert.match(a.reply, /budget/);
     const date = future().slice(0, 10);
-    const b = await intakeMessage(s, graph, 'conversation', `budget 2000 by ${date}`);
+    const b = await intakeMessage(s, graph, 'conversation', `budget 2000 by ${date}, cod`);
     assert.equal(b.preview.quantity, 2); assert.equal(b.preview.total, 1300);
     assert.throws(() => confirmOrder(s, 'conversation', b.preview.revision - 1), /preview changed/);
     const o = confirmOrder(s, 'conversation', b.preview.revision);
@@ -120,7 +120,7 @@ test('live mode runs the LLM tool loop: model calls a tool, gets the result, the
     const last = body.messages.at(-1);
     const message = last.role === 'tool'
       ? { role: 'assistant', content: 'Ready: 2 custom mugs, total Rs. 1300. Please press Confirm.' }
-      : { role: 'assistant', content: null, tool_calls: [{ id: 'c1', type: 'function', function: { name: 'update_order_draft', arguments: JSON.stringify({ productId: 'custom-mug', quantity: 2, budget: 2000, deadline: future().slice(0, 10) }) } }] };
+      : { role: 'assistant', content: null, tool_calls: [{ id: 'c1', type: 'function', function: { name: 'update_order_draft', arguments: JSON.stringify({ productId: 'custom-mug', quantity: 2, budget: 2000, paymentMethod: 'cod', deadline: future().slice(0, 10) }) } }] };
     res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ choices: [{ message }] }));
   });
   await new Promise(r => fake.listen(0, '127.0.0.1', r));
@@ -169,7 +169,7 @@ test('typos, a leading quantity and "in 3 days" are understood; unclear text get
     assert.equal(extractDemo('gift basket', s.catalog()).budget, undefined); // "basket" is not a typo of "budget"
     const g = makeIntake(s);
     await intakeMessage(s, g, 'mugs', 'I want custom mugs');
-    const r = await intakeMessage(s, g, 'mugs', `2 ,total busgt is 2000 and i need delivery in 10 days`);
+    const r = await intakeMessage(s, g, 'mugs', `2 ,total busgt is 2000 and i need delivery in 10 days, cash`);
     assert.ok(r.preview); assert.equal(r.preview.total, 1300);
     const unclear = await intakeMessage(s, g, 'hello', 'hello there');
     assert.match(unclear.reply, /couldn't understand/); assert.deepEqual(unclear.trace.map(t => t.tool), ['update_order_draft']);
@@ -196,7 +196,7 @@ test('HTTP workflow serves UI and validates mutations', async () => {
     assert.equal((await post('/api/chat', { text: '' })).status, 400);
     await post('/api/auth/setup',{password:'integration-password-123'});
     const conversation=await(await post('/api/customer/conversation',{})).json();
-    const r = await (await post('/api/chat', { sessionId:conversation.id, text: `3 birthday hampers budget 5000 by ${future().slice(0, 10)}` })).json();
+    const r = await (await post('/api/chat', { sessionId:conversation.id, text: `3 birthday hampers budget 5000 by ${future().slice(0, 10)}, cod` })).json();
     assert.ok(r.preview); assert.ok(r.trace.length);
     const o = await (await post('/api/confirm', { sessionId: r.sessionId, revision: r.preview.revision })).json(); assert.equal(o.total, 4500);
     const status = await (await post('/api/fulfillment', { orderId: o.id })).json(); assert.match(status.reply, /Confirmed/);

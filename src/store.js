@@ -3,7 +3,8 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { catalog } from './catalog.js';
-import {deliveryPolicy,productDeliveryInfo,quoteDelivery,approvedTiming,remainingDeliveryAt,expectedStageEnd} from './delivery.js';
+import {deliveryPolicy,productDeliveryInfo,quoteDelivery,approvedTiming,remainingDeliveryAt,expectedStageEnd,setCustomPolicy,makeCustomPolicy} from './delivery.js';
+import {paymentProblem,initialPaymentStatus,paymentLabel,paymentStatusLabels} from './payment.js';
 
 export const stages = ['Confirmed', 'Production', 'Packed', 'Shipped', 'Delivered'];
 export const stageHours = { Confirmed: 4, Production: 24, Packed: 4, Shipped: 24, Delivered: 0 };
@@ -18,18 +19,24 @@ export class Store {
       CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, session_id TEXT UNIQUE NOT NULL, product_id TEXT REFERENCES products(id), quantity INTEGER NOT NULL, total INTEGER NOT NULL, deadline TEXT NOT NULL, status TEXT NOT NULL, stage_at TEXT NOT NULL, created_at TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS history(id INTEGER PRIMARY KEY, order_id TEXT REFERENCES orders(id), status TEXT NOT NULL, at TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS alerts(id TEXT PRIMARY KEY, order_id TEXT REFERENCES orders(id), kind TEXT NOT NULL, message TEXT NOT NULL, created_at TEXT NOT NULL, acknowledged INTEGER DEFAULT 0, UNIQUE(order_id,kind));
-      CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, agent TEXT NOT NULL, tool TEXT NOT NULL, detail TEXT NOT NULL, at TEXT NOT NULL);`);
+      CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, agent TEXT NOT NULL, tool TEXT NOT NULL, detail TEXT NOT NULL, at TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS pending_actions(id TEXT PRIMARY KEY, type TEXT NOT NULL, payload TEXT NOT NULL, summary TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL, decided_at TEXT);`);
     // Columns added for agent-written alerts. Older databases are upgraded in place.
     const alertColumns = this.db.prepare('PRAGMA table_info(alerts)').all().map(c => c.name);
     for (const [name, type] of [['action', 'TEXT'], ['customer_message', 'TEXT'], ['source', "TEXT DEFAULT 'agent'"]]) {
       if (!alertColumns.includes(name)) this.db.exec(`ALTER TABLE alerts ADD COLUMN ${name} ${type}`);
     }
     const orderColumns=this.db.prepare('PRAGMA table_info(orders)').all().map(c=>c.name);
-    for(const column of ['requested_deadline','estimated_delivery','timing_approved_at','fulfillment_plan']) {
+    for(const column of ['requested_deadline','estimated_delivery','timing_approved_at','fulfillment_plan','payment_method','payment_status']) {
       if(!orderColumns.includes(column))this.db.exec('ALTER TABLE orders ADD COLUMN '+column+' TEXT');
     }
     const insert = this.db.prepare('INSERT OR IGNORE INTO products VALUES(?,?,?)');
     for (const p of catalog) insert.run(p.id, JSON.stringify(p), p.stock);
+    // Products added by the seller keep their own preparation/delivery hours.
+    for (const r of this.db.prepare('SELECT id,data FROM products').all()) {
+      const data = JSON.parse(r.data);
+      if (data.custom) setCustomPolicy(r.id, makeCustomPolicy(data.custom));
+    }
   }
   close() { this.db.close(); }
   audit(agent, tool, detail) { this.db.prepare('INSERT INTO audit(agent,tool,detail,at) VALUES(?,?,?,?)').run(agent, tool, JSON.stringify(detail), new Date().toISOString()); }
@@ -45,7 +52,9 @@ export class Store {
     const o = this.db.prepare('SELECT * FROM orders WHERE id=?').get(id);
     if (!o) throw new DomainError('Order not found.');
     const plan=o.fulfillment_plan?JSON.parse(o.fulfillment_plan):null;
-    return { ...o, ...(plan?{fulfillmentHours:plan.hours||plan,...(plan.policy?{fulfillmentPolicy:plan.policy}:{})}:{}), product: this.catalog().find(p => p.id === o.product_id)?.name, history: this.db.prepare('SELECT status,at FROM history WHERE order_id=? ORDER BY id').all(id) };
+    return { ...o, payment_method:o.payment_method||'cod', payment_status:o.payment_status||'collect_on_delivery',
+      paymentLabel:paymentLabel(o.payment_method||'cod'), paymentStatusLabel:paymentStatusLabels[o.payment_status||'collect_on_delivery'],
+      ...(plan?{fulfillmentHours:plan.hours||plan,...(plan.policy?{fulfillmentPolicy:plan.policy}:{})}:{}), product: this.catalog().find(p => p.id === o.product_id)?.name, history: this.db.prepare('SELECT status,at FROM history WHERE order_id=? ORDER BY id').all(id) };
   }
   orders() { return this.db.prepare('SELECT id FROM orders ORDER BY created_at DESC').all().map(r => this.order(r.id)); }
   validate(fields, now = new Date()) {
@@ -73,11 +82,13 @@ export class Store {
       const accepted=approvedTiming(v.product,fields,approval,now);
       const schedule=accepted?approval:quoteDelivery(v.product,fields,now);
       if(!scenarioOnly && !accepted && (schedule.needsApproval || approval)) throw new DomainError('Approve a feasible delivery time before confirming this order.');
+      if(!scenarioOnly && paymentProblem(fields)) throw new DomainError('Choose a payment method (cash on delivery or bank transfer) before confirming.');
+      const paymentMethod=paymentProblem(fields)?'cod':fields.paymentMethod;
       const id = `EC-${randomUUID().slice(0, 8).toUpperCase()}`;
       const at = now.toISOString();
       this.db.prepare('UPDATE products SET stock=stock-? WHERE id=?').run(fields.quantity, fields.productId);
       this.db.prepare('INSERT INTO orders(id,session_id,product_id,quantity,total,deadline,status,stage_at,created_at) VALUES(?,?,?,?,?,?,?,?,?)').run(id, sessionId, fields.productId, fields.quantity, v.total, fields.deadline, 'Confirmed', at, at);
-      this.db.prepare('UPDATE orders SET requested_deadline=?,estimated_delivery=?,timing_approved_at=?,fulfillment_plan=? WHERE id=?').run(accepted?approval.requestedAt:fields.deadline,schedule.earliestAt,accepted?approval.acceptedAt:null,JSON.stringify(schedule.policy?{hours:schedule.hours,policy:schedule.policy}:schedule.hours),id);
+      this.db.prepare('UPDATE orders SET requested_deadline=?,estimated_delivery=?,timing_approved_at=?,fulfillment_plan=?,payment_method=?,payment_status=? WHERE id=?').run(accepted?approval.requestedAt:fields.deadline,schedule.earliestAt,accepted?approval.acceptedAt:null,JSON.stringify(schedule.policy?{hours:schedule.hours,policy:schedule.policy}:schedule.hours),paymentMethod,initialPaymentStatus(paymentMethod),id);
       this.db.prepare('INSERT INTO history(order_id,status,at) VALUES(?,?,?)').run(id, 'Confirmed', at);
       this.audit('Intake', 'create_order', { orderId: id });
       this.db.exec('COMMIT'); return this.order(id);
@@ -92,15 +103,73 @@ export class Store {
       this.db.prepare('UPDATE orders SET status=?,stage_at=? WHERE id=?').run(next, at, id);
       this.db.prepare('INSERT INTO history(order_id,status,at) VALUES(?,?,?)').run(id, next, at);
       this.db.prepare('DELETE FROM alerts WHERE order_id=?').run(id);
+      // Cash is collected by the rider, so a delivered COD order counts as paid.
+      if(next==='Delivered' && o.payment_status==='collect_on_delivery')this.db.prepare("UPDATE orders SET payment_status='paid' WHERE id=?").run(id);
       this.audit('Fulfillment', 'update_order_status', { id, next });
       this.db.exec('COMMIT'); return this.order(id);
     } catch (e) { this.db.exec('ROLLBACK'); throw e; }
+  }
+  // Seller adds a new product (always through the Seller Assistant's Apply step).
+  addProduct({ name, price, stock, category, prepHours = 1, deliveryHours = 2 }) {
+    const clean = String(name || '').trim().replace(/\s+/g, ' ');
+    const id = clean.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (clean.length < 3 || clean.length > 60 || !id) throw new DomainError('Product name must be 3–60 characters.');
+    if (!Number.isInteger(price) || price < 50 || price > 1000000) throw new DomainError('Price must be a whole number of rupees from 50 to 1,000,000.');
+    if (!Number.isInteger(stock) || stock < 0 || stock > 10000) throw new DomainError('Stock must be a whole number from 0 to 10,000.');
+    if (!(prepHours >= 0.25 && prepHours <= 48) || !(deliveryHours >= 0.5 && deliveryHours <= 24)) throw new DomainError('Preparation must be 0.25–48 hours and delivery 0.5–24 hours.');
+    if (this.catalog().some(p => p.id === id || p.name.toLowerCase() === clean.toLowerCase())) throw new DomainError(`A product called ${clean} already exists.`);
+    const words = clean.toLowerCase();
+    const product = { id, name: clean, price, stock, category: String(category || 'Gifts').trim().slice(0, 30) || 'Gifts', aliases: [...new Set([words, words.replace(/s$/, '')])], image: null, custom: { prepHours, deliveryHours } };
+    setCustomPolicy(id, makeCustomPolicy(product.custom));
+    this.db.prepare('INSERT INTO products VALUES(?,?,?)').run(id, JSON.stringify(product), stock);
+    return this.catalog().find(p => p.id === id);
+  }
+  setStock(productId, stock) {
+    if (!Number.isInteger(stock) || stock < 0 || stock > 10000) throw new DomainError('Stock must be a whole number from 0 to 10,000.');
+    const result = this.db.prepare('UPDATE products SET stock=? WHERE id=?').run(stock, productId);
+    if (!result.changes) throw new DomainError('Product not found.');
+    return this.catalog().find(p => p.id === productId);
+  }
+  // Changes the Seller Assistant prepares. Nothing changes until the seller presses Apply.
+  savePendingAction(type, payload, summary, now = new Date()) {
+    const id = randomUUID();
+    this.db.prepare('INSERT INTO pending_actions(id,type,payload,summary,created_at) VALUES(?,?,?,?,?)').run(id, type, JSON.stringify(payload), summary, now.toISOString());
+    return { id, type, payload, summary, status: 'pending' };
+  }
+  pendingActions() {
+    return this.db.prepare("SELECT * FROM pending_actions WHERE status='pending' ORDER BY created_at").all().map(a => ({ ...a, payload: JSON.parse(a.payload) }));
+  }
+  decideAction(id, apply, now = new Date()) {
+    const row = this.db.prepare('SELECT * FROM pending_actions WHERE id=?').get(id);
+    if (!row) throw new DomainError('Action not found.');
+    if (row.status !== 'pending') throw new DomainError(`This action was already ${row.status}.`);
+    let result = null;
+    if (apply) {
+      const p = JSON.parse(row.payload);
+      if (row.type === 'status_update') result = this.transition(p.orderId, p.status);
+      else if (row.type === 'payment_received') result = this.markPaid(p.orderId);
+      else if (row.type === 'new_product') result = this.addProduct(p);
+      else if (row.type === 'stock_update') result = this.setStock(p.productId, p.stock);
+      else throw new DomainError('Unknown action type.');
+      this.audit('Seller', `apply_${row.type}`, { actionId: id, ...p });
+    }
+    this.db.prepare('UPDATE pending_actions SET status=?,decided_at=? WHERE id=?').run(apply ? 'applied' : 'dismissed', now.toISOString(), id);
+    return { id, type: row.type, status: apply ? 'applied' : 'dismissed', summary: row.summary, result };
+  }
+  // Seller confirms that a bank transfer arrived.
+  markPaid(id) {
+    const o = this.order(id);
+    if (o.payment_status === 'paid') throw new DomainError(`${id} is already marked as paid.`);
+    if (o.payment_method !== 'bank_transfer') throw new DomainError(`${id} is cash on delivery; it becomes paid when it is delivered.`);
+    this.db.prepare("UPDATE orders SET payment_status='paid' WHERE id=?").run(id);
+    this.audit('Seller', 'mark_payment_received', { id });
+    return this.order(id);
   }
   // Insert an order directly at a given stage and time. Used only for demo data and evaluation scenarios.
   seedOrder({ id, sessionId, productId = 'custom-mug', quantity = 1, status, stage_at, deadline }) {
     const p = this.catalog().find(x => x.id === productId);
     if (!p || !stages.includes(status)) throw new DomainError('Invalid seed order.');
-    this.db.prepare('INSERT INTO orders(id,session_id,product_id,quantity,total,deadline,status,stage_at,created_at) VALUES(?,?,?,?,?,?,?,?,?)').run(id, sessionId || `seed-${id}`, productId, quantity, p.price * quantity, deadline, status, stage_at, stage_at);
+    this.db.prepare("INSERT INTO orders(id,session_id,product_id,quantity,total,deadline,status,stage_at,created_at,payment_method,payment_status) VALUES(?,?,?,?,?,?,?,?,?,'cod','collect_on_delivery')").run(id, sessionId || `seed-${id}`, productId, quantity, p.price * quantity, deadline, status, stage_at, stage_at);
     this.db.prepare('INSERT INTO history(order_id,status,at) VALUES(?,?,?)').run(id, status, stage_at);
     return this.order(id);
   }
@@ -131,7 +200,7 @@ export function assessRisk(order, now = new Date()) {
     const stageEnd=expectedStageEnd(policy,order.status,new Date(order.stage_at));
     if(+now>+stageEnd)risks.push({kind:'stuck',message:policy.method==='courier'&&order.status==='Shipped'
       ? 'Courier transit is overdue under the saved delivery policy.'
-      : order.status+' has exceeded its expected working-hour duration (shop hours 9am–6pm PKT).'});
+      : order.status+' has exceeded its expected working-hour duration (shop hours 9am–9pm PKT).'});
     if(Date.parse(order.deadline)<+remainingDeliveryAt(policy,order.status,now))risks.push({kind:'deadline',message:Date.parse(order.deadline)<+now?'Delivery deadline has passed.':'Remaining preparation and delivery may exceed the agreed deadline under the saved service calendar.'});
     return risks;
   }

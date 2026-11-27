@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EcomAgent · Order workspace</title><link rel="stylesheet" href="/style.css"><script type="module" src="/seller.js"></script><link rel="stylesheet" href="/portal.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EcomAgent · Order workspace</title><link rel="stylesheet" href="/style.css"><script type="module" src="/seller.js"></script><link rel="stylesheet" href="/portal.css"><link rel="stylesheet" href="/theme.css"></head>
 <body class="signed-out">
   <aside class="sidebar">
     <a class="brand" href="/" aria-label="EcomAgent home"><span class="brand-mark">e.</span><span>EcomAgent<small>ORDER OPERATIONS</small></span></a>
     <div class="workspace"><span class="workspace-icon">S</span><div>Gift Studio<small>Seller workspace · PKR</small></div></div>
-    <nav aria-label="Workspace"><p class="nav-label">WORKSPACE</p><button class="nav-item active" data-view="overview">▦ <span>Overview</span></button><button class="nav-item" data-view="orders">☷ <span>Orders & fulfillment</span></button><button class="nav-item" data-view="catalog">◇ <span>Product catalog</span></button><button class="nav-item" data-view="activity">↗ <span>Agent activity</span></button></nav>
-    <div class="agent-health"><span class="pulse"></span> Two tool-using agents. One shared state.<p>Intake + Fulfillment</p><small id="mode">Connecting…</small></div>
+    <nav aria-label="Workspace"><p class="nav-label">WORKSPACE</p><button class="nav-item active" data-view="overview">▦ <span>Overview</span></button><button class="nav-item" data-view="assistant">✦ <span>Seller assistant</span><span class="nav-count" id="pending-count" hidden></span></button><button class="nav-item" data-view="orders">☷ <span>Orders & fulfillment</span></button><button class="nav-item" data-view="catalog">◇ <span>Product catalog</span></button><button class="nav-item" data-view="activity">↗ <span>Agent activity</span></button></nav>
+    <div class="agent-health"><span class="pulse"></span> Three tool-using agents. One shared state.<p>Intake + Fulfillment + Seller Assistant</p><small id="mode">Connecting…</small></div>
     <div class="sidebar-footer">ECOMAGENT / PROJECT DEMO<br>Built for the whole order journey.</div>
   </aside>
   <main>
@@ -20,7 +20,17 @@
       <div class="section-heading"><div><p class="eyebrow">A HEAD START ON WHAT MATTERS</p><h2>Needs your attention <span id="alert-count"></span></h2></div><button id="scan" class="secondary">↻ Run fulfillment scan</button></div><div id="scan-result" aria-live="polite"></div><div id="alerts"></div>
       <section class="demo-strip"><div><strong>See the agents in action</strong><p>Load three sample orders, including a delayed order that needs attention.</p></div><button id="load-demo" class="secondary">Load demo orders ↗</button></section>
     </section>
-    <section id="orders" class="view" hidden><div class="page-heading"><div><p class="eyebrow">FULFILLMENT AGENT</p><h1>Keep things moving.</h1><p class="muted">Every stage, every timestamp, one shared source of truth.</p></div><label class="filter-label">Stage <select id="order-filter"><option value="">All stages</option><option>Confirmed</option><option>Production</option><option>Packed</option><option>Shipped</option><option>Delivered</option></select></label></div><div id="order-list"></div><section id="order-detail" class="panel" hidden aria-live="polite"></section></section>
+    <section id="assistant" class="view" hidden>
+      <div class="page-heading"><div><p class="eyebrow">SELLER ASSISTANT</p><h1>Just tell it what to do.</h1><p class="muted">Ask about orders, move an order to its next stage, mark a bank transfer as received, add a product or change stock — in English or Roman Urdu. The agent prepares each change; nothing happens until you press Apply.</p></div></div>
+      <div class="chat-layout assistant-layout">
+        <section class="panel chat-panel"><div class="chat-title">Conversation <small id="assistant-mode"></small></div><div class="messages" id="assistant-messages" aria-live="polite"></div>
+          <div class="suggestions" id="assistant-suggestions"><button class="suggestion" type="button">How many orders are in Production?</button><button class="suggestion" type="button">add product Brownie Box price 1200 stock 20 category Bakery prep 2 hours</button><button class="suggestion" type="button">set teddy bear stock to 40</button></div>
+          <form id="assistant-form" class="chat-form"><label class="sr-only" for="assistant-message">Message to the Seller Assistant</label><textarea id="assistant-message" maxlength="2000" rows="2" required placeholder="EC-1A2B3C4D ko Packed kar do · EC-1A2B3C4D payment received"></textarea><button class="primary" id="assistant-send">Send ↗</button></form>
+        </section>
+        <aside class="panel review-panel"><p class="eyebrow">WAITING FOR YOUR APPROVAL</p><h2>Prepared changes</h2><div id="pending-actions"></div><p class="fineprint">The agent can only prepare changes. Apply makes the change; Dismiss throws it away. Rules are checked again when you apply.</p></aside>
+      </div>
+    </section>
+    <section id="orders" class="view" hidden><div class="page-heading"><div><p class="eyebrow">FULFILLMENT AGENT</p><h1>Keep things moving.</h1><p class="muted">Every stage, every timestamp, one shared source of truth.</p></div><div class="heading-actions"><button class="secondary" data-go="assistant">Ask the Seller Assistant ↗</button><label class="filter-label">Stage <select id="order-filter"><option value="">All stages</option><option>Confirmed</option><option>Production</option><option>Packed</option><option>Shipped</option><option>Delivered</option></select></label></div></div><div id="order-list"></div><section id="order-detail" class="panel" hidden aria-live="polite"></section></section>
     <section id="catalog" class="view" hidden><div class="page-heading"><div><p class="eyebrow">THE SOURCE OF TRUTH</p><h1>Good things, ready to go.</h1><p class="muted">A small, curated catalog. Real prices and available stock.</p></div><label class="filter-label">Search <input id="catalog-search" type="search" placeholder="Find a product"></label></div><div id="catalog-grid" class="catalog-grid"></div></section>
     <section id="activity" class="view" hidden><div class="page-heading"><div><p class="eyebrow">VISIBLE BY DESIGN</p><h1>Behind every action.</h1><p class="muted">Recorded tool operations from Intake and Fulfillment.</p></div></div><div id="activity-list" class="panel"></div></section>
     <footer>ECOMAGENT <span>Intake → Shared state → Fulfillment</span><span>All times shown in PKT</span></footer>

@@ -15,7 +15,7 @@ test('Gemini compatible endpoint completes tool loop and preserves continuation 
       const body=JSON.parse(options.body);requests.push(body);
       const message=requests.length===1 ? {
         role:'assistant',content:null,extra_content:{google:{thought_signature:'test-signature'}},
-        tool_calls:[{id:'gemini-call',type:'function',extra_content:{google:{thought_signature:'tool-signature'}},function:{name:'update_order_draft',arguments:JSON.stringify({productId:'custom-mug',quantity:2,budget:2000,deadline:new Date(Date.now()+10*86400000).toISOString().slice(0,10)})}}],
+        tool_calls:[{id:'gemini-call',type:'function',extra_content:{google:{thought_signature:'tool-signature'}},function:{name:'update_order_draft',arguments:JSON.stringify({productId:'custom-mug',quantity:2,budget:2000,paymentMethod:'cod',deadline:new Date(Date.now()+10*86400000).toISOString().slice(0,10)})}}],
       } : {role:'assistant',content:'Please review your order and confirm.'};
       return Response.json({choices:[{message}]});
     };

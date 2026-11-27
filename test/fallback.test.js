@@ -30,7 +30,7 @@ test('429 falls back, shares cooldown across agents, labels results, and retries
     Date.now = () => clock;
     globalThis.fetch = async () => { calls++; return new Response('{}', {status:429, headers:{'retry-after':'60'}}); };
     const graph = makeIntake(store,'llm');
-    const r = await intakeMessage(store,graph,'fallback','2 custom mugs budget 2000 in 10 days');
+    const r = await intakeMessage(store,graph,'fallback','2 custom mugs budget 2000 in 10 days, cod');
     assert.equal(r.preview.total,1300); assert.equal(r.fallback.reason,'rate_limit');
     assert.ok(r.trace.some(s => s.tool === 'offline_fallback'));
     assert.match(store.session('fallback').messages.at(-1).content,/Offline fallback/);

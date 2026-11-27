@@ -53,7 +53,11 @@ export function extractDemo(text, products, prior = {}, now = new Date()) {
     || t.match(/^\s*(-?\d+(?:\.\d+)?)\s*(?:,|x\b|pcs\b|pieces\b|items\b|$)/)
     || t.match(/\bx\s*(\d+)\b|\b(\d+)\s*x\b/)?.filter(Boolean).slice(0, 2)
     || t.match(/\b(?:need|want|chahiye|chahye|order)\s+(\d{1,2})\b(?!\s*(?:rs|pkr|k\b|hazar|days?|din))/);
+  // Products added later by the seller: also accept "2 brownie boxes" using the catalog's own words.
+  const firstWords = [...new Set(products.flatMap(p => p.aliases.map(x => x.split(' ')[0])).filter(w => /^[a-z]{3,}$/.test(w)))];
+  const catalogQuantity = !quantity && firstWords.length ? t.match(new RegExp(`(?<![\\w.])(\\d+)\\s+(?:${firstWords.join('|')})`)) : null;
   if (quantity) fields.quantity = Number(quantity[1]);
+  else if (catalogQuantity) fields.quantity = Number(catalogQuantity[1]);
   const wordQuantity = t.match(/\b(one|two|three|four|five|six|ten|ek|aik|do|teen|char|chaar|paanch|panch|chay|das)\s+(?:birthday|chocolate|flower|custom|gift|tedd|cake|cookie|scented|premium|eid|greeting|hamper|mug|bouquet|candle|card)/);
   if (!quantity && !wordQuantity && /\b(?:a )?couple of\b/.test(t)) fields.quantity = 2;
   if (wordQuantity) fields.quantity = ({ one:1,two:2,three:3,four:4,five:5,six:6,ten:10,ek:1,aik:1,do:2,teen:3,char:4,chaar:4,paanch:5,panch:5,chay:6,das:10 })[wordQuantity[1]];
@@ -67,6 +71,10 @@ export function extractDemo(text, products, prior = {}, now = new Date()) {
     const upTo = t.match(/\b(\d+(?:\.\d+)?)\s*(k\b)?\s*(?:tak|ke andar|tk)\b/);
     if (upTo && Number(upTo[1]) * (upTo[2] ? 1000 : 1) >= 100) fields.budget = Number(upTo[1]) * (upTo[2] ? 1000 : 1);
   }
+  // Payment choice: cash on delivery or bank transfer.
+  const cod = /\b(?:cod|cash on delivery|cash|naqd|naqad)\b/.test(t);
+  const bank = /\b(?:bank transfer|bank|transfer|ibft|online payment|jazz ?cash|easy ?paisa|raast)\b/.test(t);
+  if (cod !== bank) fields.paymentMethod = cod ? 'cod' : 'bank_transfer';
   const deadline = deadlineFromText(t, now);
   if (deadline || /\b\d{4}-\d{2}-\d{2}\b/.test(t)) fields.deadline = deadline;
   return fields;
