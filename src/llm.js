@@ -2,6 +2,13 @@
 // Keys stay on the server. Settings come from .env (LLM_API_KEY, LLM_MODEL, LLM_BASE_URL).
 
 import { checkCooldown, recordLimit } from './rate-limit.js';
+import { AsyncLocalStorage } from 'node:async_hooks';
+
+const usageScope = new AsyncLocalStorage();
+
+export function withModelUsage(onUsage, run) {
+  return usageScope.run(onUsage, run);
+}
 
 export function llmSettings() {
   const key = process.env.LLM_API_KEY;
@@ -15,21 +22,28 @@ export function llmSettings() {
 export async function chatWithTools(messages, tools) {
   const { key, model, baseUrl } = llmSettings();
   checkCooldown(baseUrl);
-  const response = await fetch(`${baseUrl}/chat/completions`, {
-    method: 'POST',
-    signal: AbortSignal.timeout(45000),
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model,
-      temperature: 0,
-      messages,
-      tools: tools.map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } })),
-      tool_choice: 'auto',
-    }),
-  });
-  if (response.status === 429) throw recordLimit(baseUrl, response.headers);
-  if (!response.ok) throw new Error(`Model service returned HTTP ${response.status}. Check provider configuration.`);
-  const body = await response.json();
+  let usage = null;
+  let body;
+  try {
+    const response = await fetch(`${baseUrl}/chat/completions`, {
+      method: 'POST',
+      signal: AbortSignal.timeout(45000),
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        temperature: 0,
+        messages,
+        tools: tools.map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } })),
+        tool_choice: 'auto',
+      }),
+    });
+    if (response.status === 429) throw recordLimit(baseUrl, response.headers);
+    if (!response.ok) throw new Error(`Model service returned HTTP ${response.status}. Check provider configuration.`);
+    body = await response.json();
+    usage = body.usage ?? null;
+  } finally {
+    usageScope.getStore()?.(usage);
+  }
   const message = body.choices?.[0]?.message;
   if (!message) throw new Error('Model service returned an empty response.');
   return {

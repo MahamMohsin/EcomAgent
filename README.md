@@ -47,6 +47,8 @@ Weekdays resolve to the next occurrence; dates are interpreted at 23:59 PKT. Bud
 
 ## Tests and evaluation
 
+Run `npm.cmd run evaluate:workflow -- --repeats=3` to grade Intake through order confirmation and Fulfillment with fresh SQLite state per run. The report includes outcome, required tools, unauthorized writes, approval safeguards, single-run and all-repeat pass rates, median and p95 latency, and model usage. Use `npm.cmd run evaluate:workflow -- --live --repeats=3` with provider credentials to compare against offline mode. Live fallback is disabled for this evaluation. Results are written separately as `reports/workflow-offline.*` and `reports/workflow-live.*`. Optional input and output USD-per-million-token rates in `.env` enable an estimated cost per successful run.
+
 ```powershell
 npm.cmd test
 npm.cmd run evaluate
